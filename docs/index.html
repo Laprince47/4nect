@@ -77,6 +77,7 @@
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
@@ -163,7 +164,58 @@
     .btn:hover { transform: translateY(-1px); text-decoration: none; opacity: 0.94; }
     .btn-primary { background: var(--accent); color: var(--accent-fg); }
     .btn-secondary { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .btn-tonal { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); }
+    .btn-sm { padding: 10px 16px; font-size: 13.5px; }
     .meta-note { font-size: 13px; color: var(--muted); }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+    .dl-card.featured {
+      border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 100%);
+      box-shadow: 0 12px 32px rgba(124, 58, 237, 0.14);
+    }
+    .dl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .dl-title { font-size: 19px; font-weight: 700; line-height: 1.25; }
+    .dl-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .dl-pill {
+      font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+      background: var(--accent); color: var(--accent-fg);
+    }
+    .dl-pill.neutral {
+      background: var(--surface-hi); color: var(--text); border: 1px solid var(--border);
+    }
+    .dl-file {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; background: var(--surface-hi); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted);
+    }
+    .dl-file code { background: transparent; padding: 0; color: var(--text); font-size: 12px; word-break: break-all; }
+    .dl-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted); }
+    .dl-list li { padding-left: 20px; position: relative; }
+    .dl-list li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+    .dl-trust-bar {
+      margin-top: 16px; padding: 14px 18px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+      font-size: 13.5px; color: var(--muted);
+    }
+    .dl-trust-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-weight: 600; }
 
     .led-strip-bar {
       height: 6px; max-width: 680px; margin: 34px auto 0; border-radius: 999px;
@@ -244,6 +296,7 @@
       </a>
       <div class="nav-right">
         <nav class="nav-links">
+          <a href="#download" data-i18n="nav.download">Скачать</a>
           <a href="#features" data-i18n="nav.features">Возможности</a>
           <a href="#controllers" data-i18n="nav.controllers">Ленты и чипы</a>
           <a href="#faq" data-i18n="nav.faq">Частые вопросы</a>
@@ -271,11 +324,14 @@
           <strong>Lotus Lamp X</strong> и <strong>HappyLighting</strong> на компьютере. Объединяет несколько лент в одну синхронную сеть с цветомузыкой от Spotify и игр, Ambilight и поддержкой OpenRGB.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest" data-i18n="cta.download">
+          <a class="btn btn-primary" href="#download" data-i18n="cta.chooseDownload">
             ⬇ Скачать 4NECT (v0.3.0)
           </a>
           <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener" data-i18n="cta.githubSource">
             Исходный код на GitHub
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect/releases/latest" target="_blank" rel="noopener" data-i18n="cta.githubReleases">
+            Релизы на GitHub
           </a>
           <a class="btn btn-secondary" href="https://t.me/fournect" target="_blank" rel="noopener" data-i18n="cta.telegram">
             Telegram-канал
@@ -283,6 +339,82 @@
         </div>
         <p class="meta-note" data-i18n="idx.hero.meta">Windows 10 / 11 (x64) • Автономный standalone .exe (без установки .NET 8) и lite-версия • ~0% ЦП в простое • MIT License • Bluetooth 4.0+ (BLE)</p>
         <div class="led-strip-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="container">
+        <h2 data-i18n="idx.dl.h2">Выберите версию для скачивания</h2>
+        <p class="section-sub" data-i18n="idx.dl.sub">Обе сборки идентичны по функциям, не требуют установки и собираются автоматически на серверах GitHub Actions напрямую из открытого кода.</p>
+
+        <div class="download-grid">
+          <article class="dl-card featured">
+            <div class="dl-top">
+              <div>
+                <div class="dl-title" data-i18n="idx.dl.std.title">Standalone (Полная автономная)</div>
+                <div class="dl-sub" data-i18n="idx.dl.std.sub">Скачал и сразу запустил — ничего доустанавливать не нужно</div>
+              </div>
+              <span class="dl-pill" data-i18n="idx.dl.std.badge">Рекомендуется</span>
+            </div>
+            <div class="dl-file">
+              <code data-release-filename="standalone">4NECT-v0.3.0-win-x64-standalone.exe</code>
+              <span data-release-size="standalone">~75 MB</span>
+            </div>
+            <ul class="dl-list">
+              <li data-i18n-html="idx.dl.std.b1"><strong>Всё включено:</strong> работает сразу на любой Windows 10/11 (x64) без установки .NET 8.</li>
+              <li data-i18n-html="idx.dl.std.b2"><strong>Один файл .exe:</strong> без установщика, без прав администратора, настройки хранятся в <code>%AppData%\4NECT</code>.</li>
+              <li data-i18n-html="idx.dl.std.b3"><strong>Ресурсы:</strong> ~0% ЦП в простое, ~170 МБ ОЗУ (при старте ~3–4 с на распаковку встроенного рантайма).</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-sm"
+                 data-release-asset="standalone"
+                 href="https://github.com/Laprince47/4nect/releases/download/v0.3.0/4NECT-v0.3.0-win-x64-standalone.exe"
+                 data-i18n="idx.dl.std.btn">⬇ Скачать Standalone (.exe)</a>
+              <a class="btn btn-secondary btn-sm"
+                 href="https://github.com/Laprince47/4nect/releases/latest"
+                 target="_blank" rel="noopener"
+                 data-i18n="idx.dl.ghRelease">Открыть на GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-top">
+              <div>
+                <div class="dl-title" data-i18n="idx.dl.lite.title">Lite (Компактная)</div>
+                <div class="dl-sub" data-i18n="idx.dl.lite.sub">Меньше вес, быстрее старт и на ~110 МБ меньше ОЗУ</div>
+              </div>
+              <span class="dl-pill neutral" data-i18n="idx.dl.lite.badge">Минимум ОЗУ</span>
+            </div>
+            <div class="dl-file">
+              <code data-release-filename="lite">4NECT-v0.3.0-win-x64-lite.exe</code>
+              <span data-release-size="lite">~26 MB</span>
+            </div>
+            <ul class="dl-list">
+              <li data-i18n-html="idx.dl.lite.b1"><strong>В 3 раза компактнее:</strong> использует общий системный .NET 8 Runtime — быстрее открывается и легче для ПК.</li>
+              <li data-i18n-html="idx.dl.lite.b2"><strong>Требование:</strong> нужен установленный <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 Desktop Runtime (x64)</a>.</li>
+              <li data-i18n-html="idx.dl.lite.b3"><strong>Ресурсы:</strong> те же 100% функций, ~0% ЦП в простое и всего ~111 МБ ОЗУ.</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-tonal btn-sm"
+                 data-release-asset="lite"
+                 href="https://github.com/Laprince47/4nect/releases/download/v0.3.0/4NECT-v0.3.0-win-x64-lite.exe"
+                 data-i18n="idx.dl.lite.btn">⬇ Скачать Lite (.exe)</a>
+              <a class="btn btn-secondary btn-sm"
+                 href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0"
+                 target="_blank" rel="noopener"
+                 data-i18n="idx.dl.dotnetBtn">.NET 8 Runtime ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="dl-trust-bar">
+          <div class="dl-trust-links">
+            <a data-release-asset="sha256" href="https://github.com/Laprince47/4nect/releases/download/v0.3.0/SHA256SUMS.txt" target="_blank" rel="noopener" data-i18n="idx.dl.sha">🔐 SHA256SUMS.txt</a>
+            <a href="https://github.com/Laprince47/4nect/releases" target="_blank" rel="noopener" data-i18n="idx.dl.allReleases">📦 Все релизы на GitHub</a>
+            <a href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener" data-i18n="idx.dl.source">💻 Исходный код (MIT)</a>
+          </div>
+          <span data-i18n-html="idx.dl.smartscreen">🛡️ SmartScreen? Нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong> (<a href="#faq">почему?</a>)</span>
+        </div>
       </div>
     </section>
 

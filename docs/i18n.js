@@ -22,11 +22,15 @@
   var EN_TEXT = {
     // Shared navigation, buttons & footer
     'nav.home': 'Home',
+    'nav.download': 'Download',
     'nav.features': 'Features',
     'nav.controllers': 'Strips & Chips',
     'nav.faq': 'FAQ',
     'nav.ambilight': 'Ambilight & Music',
-    'cta.download': '⬇ Download 4NECT (v0.3.0)',
+    'cta.chooseDownload': '⬇ Download 4NECT (v0.3.0)',
+    'cta.downloadStd': '⬇ Download Standalone (v0.3.0)',
+    'cta.downloadLite': '⬇ Download Lite',
+    'cta.githubReleases': 'GitHub Releases',
     'cta.githubSource': 'Source code on GitHub',
     'cta.githubOpen': 'Open on GitHub',
     'cta.githubRepo': 'GitHub Repository',
@@ -46,6 +50,28 @@
     'idx.hero.title': 'Control Bluetooth RGB & RGBIC LED Strips from Your PC',
     'idx.hero.lead': 'Free native app for <strong>Windows 10/11</strong> — a desktop replacement for <strong>Lotus Lantern</strong>, <strong>Lotus Lamp X</strong>, and <strong>HappyLighting</strong>. Unites multiple BLE strips into one synchronized network with per-app Music Sync (Spotify &amp; games), Screen Ambilight, and OpenRGB DDP.',
     'idx.hero.meta': 'Windows 10 / 11 (x64) • Self-contained standalone .exe (no .NET 8 needed) & lite build • ~0% idle CPU • MIT License • Bluetooth 4.0+ (BLE)',
+    'idx.dl.h2': 'Choose Your Version to Download',
+    'idx.dl.sub': 'Both builds include 100% of features, require no installer, and are compiled automatically by GitHub Actions directly from the public source code.',
+    'idx.dl.std.title': 'Standalone (All-in-One)',
+    'idx.dl.std.sub': 'Download and run right away — nothing extra to install',
+    'idx.dl.std.badge': 'Recommended',
+    'idx.dl.std.b1': '<strong>Everything included:</strong> runs immediately on any Windows 10/11 (x64) PC without installing .NET 8.',
+    'idx.dl.std.b2': '<strong>Single .exe file:</strong> no installer, no admin rights required; settings are stored in <code>%AppData%\\4NECT</code>.',
+    'idx.dl.std.b3': '<strong>Footprint:</strong> ~0% idle CPU, ~170 MB RAM (~3–4 s first-launch startup while unpacking bundled runtime).',
+    'idx.dl.std.btn': '⬇ Download Standalone (.exe)',
+    'idx.dl.ghRelease': 'Open on GitHub ↗',
+    'idx.dl.lite.title': 'Lite (Compact)',
+    'idx.dl.lite.sub': 'Smaller file, faster launch & ~110 MB less RAM',
+    'idx.dl.lite.badge': 'Low RAM',
+    'idx.dl.lite.b1': '<strong>3× smaller:</strong> shares the system .NET 8 Runtime — starts faster and stays lighter on your PC.',
+    'idx.dl.lite.b2': '<strong>Requirement:</strong> needs <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 Desktop Runtime (x64)</a> installed.',
+    'idx.dl.lite.b3': '<strong>Footprint:</strong> the exact same 100% feature set, ~0% idle CPU, and only ~111 MB RAM.',
+    'idx.dl.lite.btn': '⬇ Download Lite (.exe)',
+    'idx.dl.dotnetBtn': '.NET 8 Runtime ↗',
+    'idx.dl.sha': '🔐 SHA256SUMS.txt',
+    'idx.dl.allReleases': '📦 All GitHub Releases',
+    'idx.dl.source': '💻 Source Code (MIT)',
+    'idx.dl.smartscreen': '🛡️ SmartScreen? Click <strong>More info → Run anyway</strong> (<a href="#faq">why?</a>)',
     'idx.feat.h2': 'Everything you need for room lighting from your PC',
     'idx.feat.sub': 'Built with C# (.NET 8 WPF) in Material Design 3 with Windows system theme & accent sync, near-zero idle CPU (~0%), low memory footprint, and automatic capture pause outside active modes.',
     'idx.feat.c1.h': '🌐 Synchronized Network & Auto-Drivers',
@@ -246,6 +272,56 @@
     }
   }
 
+  function syncLatestReleaseAssets() {
+    if (typeof window.fetch !== 'function') return;
+    if (!document.querySelector('[data-release-asset]')) return;
+
+    window.fetch('https://api.github.com/repos/Laprince47/4nect/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !Array.isArray(rel.assets)) return;
+        var map = {};
+        for (var i = 0; i < rel.assets.length; i++) {
+          var a = rel.assets[i];
+          var n = (a.name || '').toLowerCase();
+          if (n.indexOf('standalone') !== -1 && n.slice(-4) === '.exe') map.standalone = a;
+          else if (n.indexOf('lite') !== -1 && n.slice(-4) === '.exe') map.lite = a;
+          else if (n === 'sha256sums.txt') map.sha256 = a;
+        }
+
+        var links = document.querySelectorAll('[data-release-asset]');
+        for (var j = 0; j < links.length; j++) {
+          var el = links[j];
+          var kind = el.getAttribute('data-release-asset');
+          if (map[kind] && map[kind].browser_download_url) {
+            el.setAttribute('href', map[kind].browser_download_url);
+          }
+        }
+
+        var names = document.querySelectorAll('[data-release-filename]');
+        for (var m = 0; m < names.length; m++) {
+          var nel = names[m];
+          var nkind = nel.getAttribute('data-release-filename');
+          if (map[nkind] && map[nkind].name) {
+            nel.textContent = map[nkind].name;
+          }
+        }
+
+        var sizes = document.querySelectorAll('[data-release-size]');
+        for (var s = 0; s < sizes.length; s++) {
+          var sel = sizes[s];
+          var skind = sel.getAttribute('data-release-size');
+          if (map[skind] && map[skind].size > 0) {
+            var mb = (map[skind].size / (1024 * 1024)).toFixed(1);
+            sel.textContent = mb + ' MB';
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
   function init() {
     var btns = document.querySelectorAll('[data-set-lang]');
     for (var i = 0; i < btns.length; i++) {
@@ -255,6 +331,7 @@
       });
     }
     applyLanguage(detectInitialLang(), false);
+    syncLatestReleaseAssets();
   }
 
   if (document.readyState === 'loading') {
