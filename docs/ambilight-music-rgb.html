@@ -38,8 +38,14 @@
     .brand-icon img { width: 19px; height: 19px; }
     .logo-light { display: none !important; }
     @media (prefers-color-scheme: light) { .logo-dark { display: none !important; } .logo-light { display: block !important; } }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
     .nav-links { display: flex; gap: 16px; font-size: 14px; }
     .nav-links a { color: var(--muted); }
+    .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--border); }
+    .lang-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background: var(--accent); color: var(--accent-fg); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
     main { padding: 42px 0 56px; }
     .crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.18; margin-bottom: 14px; }
@@ -61,7 +67,7 @@
     footer { border-top: 1px solid var(--border); padding: 24px 0 36px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   </style>
 </head>
-<body>
+<body data-page="ambi">
   <header>
     <div class="container nav">
       <a class="brand" href="./">
@@ -71,74 +77,81 @@
         </span>
         <span>4NECT</span>
       </a>
-      <nav class="nav-links">
-        <a href="./">Главная</a>
-        <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
-        <a href="melk-oa10-pc.html">MELK-OA10</a>
-        <a href="happylighting-pc.html">HappyLighting</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="./" data-i18n="nav.home">Главная</a>
+          <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
+          <a href="melk-oa10-pc.html">MELK-OA10</a>
+          <a href="happylighting-pc.html">HappyLighting</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-set-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="container">
-    <p class="crumb"><a href="./">4NECT</a> → Цветомузыка и Ambilight</p>
-    <h1>Цветомузыка от Spotify и Ambilight на обычной Bluetooth RGB-ленте (без Arduino)</h1>
-    <p class="lead">
+    <p class="crumb" data-i18n-html="ambi.crumb"><a href="./">4NECT</a> → Цветомузыка и Ambilight</p>
+    <h1 data-i18n="ambi.h1">Цветомузыка от Spotify и Ambilight на обычной Bluetooth RGB-ленте (без Arduino)</h1>
+    <p class="lead" data-i18n-html="ambi.lead">
       Не нужно покупать дорогие комплекты с камерой на монитор или паять контроллер на Arduino. <strong>4NECT</strong>
       превращает обычную Bluetooth-ленту (<code>ELK-BLEDOM</code>, <code>MELK-OA10</code>, <code>Govee</code>,
       <code>Triones</code>, <code>BanlanX</code>) в живой Ambilight комнаты и умную цветомузыку прямо на Windows 10/11.
     </p>
 
     <div>
-      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest">⬇ Скачать 4NECT (v0.3.0)</a>
-      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect">Открыть на GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest" data-i18n="cta.download">⬇ Скачать 4NECT (v0.3.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" data-i18n="cta.githubOpen">Открыть на GitHub</a>
     </div>
 
-    <h2>Цветомузыка от конкретного приложения (Spotify, браузер, игра)</h2>
+    <h2 data-i18n="ambi.h2.music">Цветомузыка от конкретного приложения (Spotify, браузер, игра)</h2>
     <div class="card">
       <ul>
-        <li><strong>Захват отдельного окна (WASAPI Process Loopback):</strong> вверху «Монитора света» нажмите на кнопку <code>♫ Весь ПК ▾</code> и выберите только <strong>Spotify</strong>, <strong>Chrome</strong> или конкретную игру — звуки Discord и уведомлений Windows не будут сбивать ритм.</li>
-        <li><strong>Адаптивный Auto-Gain (AGC) + FFT 2048:</strong> музыка одинаково живо отрабатывает и на 15% громкости ночью, и на 100%, а в тишине шум не мигает.</li>
-        <li><strong>Режим «Под басс» (32–130 Гц) и 14 сценариев:</strong> от мягкого лампового вечера до клубного качающего баса и музыкального стробоскопа.</li>
+        <li data-i18n-html="ambi.m1"><strong>Захват отдельного окна (WASAPI Process Loopback):</strong> вверху «Монитора света» нажмите на кнопку <code>♫ Весь ПК ▾</code> и выберите только <strong>Spotify</strong>, <strong>Chrome</strong> или конкретную игру — звуки Discord и уведомлений Windows не будут сбивать ритм.</li>
+        <li data-i18n-html="ambi.m2"><strong>Адаптивный Auto-Gain (AGC) + FFT 2048:</strong> музыка одинаково живо отрабатывает и на 15% громкости ночью, и на 100%, а в тишине шум не мигает. При выходе из музыкальных режимов захват звука автоматически останавливается, держа нагрузку на ЦП около 0%.</li>
+        <li data-i18n-html="ambi.m3"><strong>Режим «Под басс» (32–130 Гц) и 14 сценариев:</strong> от мягкого лампового вечера до клубного качающего баса и музыкального стробоскопа.</li>
       </ul>
     </div>
 
-    <h2>Ambilight (подсветка в цвет экрана) и гибрид «Экран + Звук»</h2>
+    <h2 data-i18n="ambi.h2.screen">Ambilight (подсветка в цвет экрана) и гибрид «Экран + Звук»</h2>
     <div class="card">
       <ul>
-        <li><strong>Для обычной RGB-ленты:</strong> захват краёв экрана, атмосферы всего кадра, сочного акцента или панорамы на 2–3 ленты в комнате с автоматическим отсечением чёрных полос фильмов.</li>
-        <li><strong>Для Govee RGBIC (15 зон):</strong> визуальный редактор привязки сегментов <code>S1–S15</code> к левой, верхней, правой и нижней сторонам монитора.</li>
-        <li><strong>Гибрид «Экран + Звук»:</strong> цвет берётся с монитора, а громкость и удары баса динамически модулируют яркость и вспышки.</li>
+        <li data-i18n-html="ambi.s1"><strong>Для обычной RGB-ленты:</strong> захват краёв экрана, атмосферы всего кадра, сочного акцента или панорамы на 2–3 ленты в комнате с автоматическим отсечением чёрных полос фильмов.</li>
+        <li data-i18n-html="ambi.s2"><strong>Для Govee RGBIC (15 зон):</strong> визуальный редактор привязки сегментов <code>S1–S15</code> к левой, верхней, правой и нижней сторонам монитора.</li>
+        <li data-i18n-html="ambi.s3"><strong>Гибрид «Экран + Звук»:</strong> цвет берётся с монитора, а громкость и удары баса динамически модулируют яркость и вспышки.</li>
       </ul>
     </div>
 
-    <h2>Связка с OpenRGB и SignalRGB (UDP DDP :4048)</h2>
+    <h2 data-i18n="ambi.h2.ddp">Связка с OpenRGB и SignalRGB (UDP DDP :4048)</h2>
     <div class="card">
-      <p>Если вы используете <strong>OpenRGB Effects</strong>, <strong>SignalRGB</strong> или <strong>LedFx</strong> для подсветки ПК, включите в <code>Настройки → Сеть (DDP)</code> приёмник на порту <code>4048</code> и добавьте в OpenRGB сетевое устройство WLED/DDP на <code>127.0.0.1:4048</code> — ваши Bluetooth-ленты синхронизируются с кулерами и клавиатурой.</p>
+      <p data-i18n-html="ambi.ddp.p">Если вы используете <strong>OpenRGB Effects</strong>, <strong>SignalRGB</strong> или <strong>LedFx</strong> для подсветки ПК, включите в <code>Настройки → Сеть (DDP)</code> приёмник на порту <code>4048</code> и добавьте в OpenRGB сетевое устройство WLED/DDP на <code>127.0.0.1:4048</code> — ваши Bluetooth-ленты синхронизируются с кулерами и клавиатурой.</p>
     </div>
 
-    <h2>Другие руководства 4NECT</h2>
+    <h2 data-i18n="guides.moreHeading">Другие руководства 4NECT</h2>
     <div class="guides-grid">
       <a class="guide-link" href="elk-bledom-windows.html">
         <strong>ELK-BLEDOM / Lotus Lantern</strong>
-        <small>Подключение обычных RGB-лент к Windows без телефона</small>
+        <small data-i18n="guide.elk.desc">Подключение обычных RGB-лент к Windows без телефона</small>
       </a>
       <a class="guide-link" href="melk-oa10-pc.html">
         <strong>MELK-OA10 / Lotus Lamp X</strong>
-        <small>234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
+        <small data-i18n="guide.melk.desc">234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
       </a>
       <a class="guide-link" href="happylighting-pc.html">
-        <strong>HappyLighting / Triones на ПК</strong>
-        <small>Подключение QHM, Triones и Dream RGBIC к Windows</small>
+        <strong data-i18n="guide.happy.title">HappyLighting / Triones на ПК</strong>
+        <small data-i18n="guide.happy.desc">Подключение QHM, Triones и Dream RGBIC к Windows</small>
       </a>
     </div>
   </main>
 
   <div class="container">
     <footer>
-      <span><strong>4NECT</strong> v0.3.0 — Windows 10/11 (MIT License)</span>
-      <span><a href="./">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
+      <span data-i18n-html="footer.appSub"><strong>4NECT</strong> v0.3.0 — Windows 10/11 (MIT License)</span>
+      <span><a href="./" data-i18n="footer.home">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
     </footer>
   </div>
+  <script src="i18n.js"></script>
 </body>
 </html>

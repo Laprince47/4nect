@@ -114,9 +114,22 @@
       font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
     }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
     .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; }
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-switch {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background: var(--accent); color: var(--accent-fg); }
 
     .hero {
       padding: 68px 0 46px;
@@ -218,7 +231,7 @@
     }
   </style>
 </head>
-<body>
+<body data-page="index">
   <header>
     <div class="container nav">
       <a class="brand" href="#">
@@ -229,13 +242,19 @@
         <span>4NECT</span>
         <span class="badge">v0.3.0</span>
       </a>
-      <nav class="nav-links">
-        <a href="#features">Возможности</a>
-        <a href="#controllers">Ленты и чипы</a>
-        <a href="#faq">Частые вопросы</a>
-        <a href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://t.me/fournect" target="_blank" rel="noopener">Telegram</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#features" data-i18n="nav.features">Возможности</a>
+          <a href="#controllers" data-i18n="nav.controllers">Ленты и чипы</a>
+          <a href="#faq" data-i18n="nav.faq">Частые вопросы</a>
+          <a href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://t.me/fournect" target="_blank" rel="noopener">Telegram</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-set-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -246,56 +265,56 @@
           <img class="logo-dark" src="logo-white.png" alt="Логотип 4NECT" />
           <img class="logo-light" src="logo-black.png" alt="Логотип 4NECT" />
         </div>
-        <h1>Управление китайскими Bluetooth RGB и RGBIC лентами с ПК</h1>
-        <p class="lead">
+        <h1 data-i18n="idx.hero.title">Управление китайскими Bluetooth RGB и RGBIC лентами с ПК</h1>
+        <p class="lead" data-i18n-html="idx.hero.lead">
           Бесплатное нативное приложение для <strong>Windows 10/11</strong> — замена <strong>Lotus Lantern</strong>,
           <strong>Lotus Lamp X</strong> и <strong>HappyLighting</strong> на компьютере. Объединяет несколько лент в одну синхронную сеть с цветомузыкой от Spotify и игр, Ambilight и поддержкой OpenRGB.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest">
+          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest" data-i18n="cta.download">
             ⬇ Скачать 4NECT (v0.3.0)
           </a>
-          <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">
+          <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener" data-i18n="cta.githubSource">
             Исходный код на GitHub
           </a>
-          <a class="btn btn-secondary" href="https://t.me/fournect" target="_blank" rel="noopener">
+          <a class="btn btn-secondary" href="https://t.me/fournect" target="_blank" rel="noopener" data-i18n="cta.telegram">
             Telegram-канал
           </a>
         </div>
-        <p class="meta-note">Windows 10 / 11 (x64) • Автономный standalone .exe (без установки .NET 8) и lite-версия • MIT License • Bluetooth 4.0+ (BLE)</p>
+        <p class="meta-note" data-i18n="idx.hero.meta">Windows 10 / 11 (x64) • Автономный standalone .exe (без установки .NET 8) и lite-версия • ~0% ЦП в простое • MIT License • Bluetooth 4.0+ (BLE)</p>
         <div class="led-strip-bar" aria-hidden="true"></div>
       </div>
     </section>
 
     <section id="features">
       <div class="container">
-        <h2>Всё, что нужно для подсветки комнаты с компьютера</h2>
-        <p class="section-sub">Написано на C# (.NET 8 WPF) в стиле Material Design 3 с системной темой, акцентным цветом Windows и минимальной нагрузкой на процессор.</p>
+        <h2 data-i18n="idx.feat.h2">Всё, что нужно для подсветки комнаты с компьютера</h2>
+        <p class="section-sub" data-i18n="idx.feat.sub">Написано на C# (.NET 8 WPF) в стиле Material Design 3 с системной темой, акцентным цветом Windows, нагрузкой ~0% ЦП в простое и авто-остановкой захвата звука/экрана вне активных режимов.</p>
 
         <div class="grid">
           <article class="card">
-            <h3>🌐 Синхронная сеть и авто-драйверы</h3>
-            <p>Подключайте 2–3 и более Bluetooth-лент разных контроллеров одновременно. Система <code>DeviceCapabilities</code> сама подбирает протокол, плавность EMA и гамму Gamma 2.2.</p>
+            <h3 data-i18n="idx.feat.c1.h">🌐 Синхронная сеть и авто-драйверы</h3>
+            <p data-i18n-html="idx.feat.c1.p">Подключайте 2–3 и более Bluetooth-лент разных контроллеров одновременно. Система <code>DeviceCapabilities</code> сама подбирает протокол, плавность EMA и гамму Gamma 2.2.</p>
           </article>
           <article class="card">
-            <h3>🎵 Цветомузыка от конкретного приложения</h3>
-            <p>Захват звука через WASAPI только со Spotify, браузера, игры или всего ПК. 2048-pt FFT с адаптивным Auto-Gain (AGC), оценкой BPM и режимом «Под басс» (32–130 Гц).</p>
+            <h3 data-i18n="idx.feat.c2.h">🎵 Цветомузыка от конкретного приложения</h3>
+            <p data-i18n="idx.feat.c2.p">Захват звука через WASAPI только со Spotify, браузера, игры или всего ПК. 2048-pt FFT с адаптивным Auto-Gain (AGC), оценкой BPM и режимом «Под басс» (32–130 Гц).</p>
           </article>
           <article class="card">
-            <h3>🖥️ Экран (Ambilight) + Экран и Звук</h3>
-            <p>Подсветка комнаты в цвета монитора (весь экран или зональный RGBIC на 15 сегментов) и гибридный режим с модуляцией яркости и вспышками под бит музыки.</p>
+            <h3 data-i18n="idx.feat.c3.h">🖥️ Экран (Ambilight) + Экран и Звук</h3>
+            <p data-i18n="idx.feat.c3.p">Подсветка комнаты в цвета монитора (весь экран или зональный RGBIC на 15 сегментов) и гибридный режим с модуляцией яркости и вспышками под бит музыки.</p>
           </article>
           <article class="card">
-            <h3>🌈 MELK-OA10 Symphony и «дорога» RGBIC</h3>
-            <p>Все 234 встроенных Symphony-эффекта, аппаратная скорость/яркость и суперплавная многоцветная «дорога от края к краю» на чипе (Scene DIY Flow).</p>
+            <h3 data-i18n="idx.feat.c4.h">🌈 MELK-OA10 Symphony и «дорога» RGBIC</h3>
+            <p data-i18n="idx.feat.c4.p">Все 234 встроенных Symphony-эффекта, аппаратная скорость/яркость и суперплавная многоцветная «дорога от края к краю» на чипе (Scene DIY Flow).</p>
           </article>
           <article class="card">
-            <h3>⚡ 19 переливов, стробоскоп и OpenRGB DDP</h3>
-            <p>Плавный Crossfade 350 мс между режимами, 10 режимов стробоскопа (включая музыкальные) и UDP-приёмник DDP (:4048) для синхронизации с OpenRGB и SignalRGB.</p>
+            <h3 data-i18n="idx.feat.c5.h">⚡ 19 переливов, стробоскоп и OpenRGB DDP</h3>
+            <p data-i18n="idx.feat.c5.p">Плавный Crossfade 350 мс между режимами, 10 режимов стробоскопа (включая музыкальные) и UDP-приёмник DDP (:4048) для синхронизации с OpenRGB и SignalRGB.</p>
           </article>
           <article class="card">
-            <h3>🪟 Интеграция с Windows, языки RU/EN и сброс BT</h3>
-            <p>Русский и английский интерфейс (автовыбор по языку Windows + переключатель в настройках), системная тема и акцент, автозапуск в трей (<code>--minimized</code>), хоткеи, вспышки на Discord/Telegram и кнопка <strong>«Сброс BT»</strong>.</p>
+            <h3 data-i18n="idx.feat.c6.h">🪟 Интеграция с Windows, языки RU/EN и сброс BT</h3>
+            <p data-i18n-html="idx.feat.c6.p">Русский и английский интерфейс (автовыбор по языку Windows + переключатель в настройках), системная тема и акцент, автозапуск в трей (<code>--minimized</code>), хоткеи, вспышки на Discord/Telegram, ~0% ЦП в простое и кнопка <strong>«Сброс BT»</strong>.</p>
           </article>
         </div>
       </div>
@@ -303,12 +322,12 @@
 
     <section id="controllers">
       <div class="container">
-        <h2>Поддерживаемые Bluetooth RGB / RGBIC контроллеры</h2>
-        <p class="section-sub">Работает с большинством недорогих Bluetooth-лент с Ozon, Wildberries и AliExpress, плюс позволяет добавить свой контроллер в HEX-лаборатории через JSON.</p>
+        <h2 data-i18n="idx.ctrl.h2">Поддерживаемые Bluetooth RGB / RGBIC контроллеры</h2>
+        <p class="section-sub" data-i18n="idx.ctrl.sub">Работает с большинством недорогих Bluetooth-лент с Ozon, Wildberries и AliExpress, плюс позволяет добавить свой контроллер в HEX-лаборатории через JSON.</p>
 
         <div class="pill-row" style="margin-bottom: 18px;">
           <span class="pill rgbic">MELK-OA10 / Lotus Lamp X (RGBIC)</span>
-          <span class="pill rgbic">Govee RGBIC (15 зон)</span>
+          <span class="pill rgbic" data-i18n="idx.ctrl.pill.govee">Govee RGBIC (15 зон)</span>
           <span class="pill rgbic">BanlanX SP611E / SP617E</span>
           <span class="pill rgbic">Triones Dream RGBIC</span>
           <span class="pill">ELK-BLEDOM / ELK-BLEDDM / ELK-BLEDOB</span>
@@ -322,36 +341,36 @@
         <table>
           <thead>
             <tr>
-              <th>Контроллер / Драйвер</th>
-              <th>Мобильные аналоги</th>
-              <th>Возможности в 4NECT</th>
+              <th data-i18n="idx.ctrl.th1">Контроллер / Драйвер</th>
+              <th data-i18n="idx.ctrl.th2">Мобильные аналоги</th>
+              <th data-i18n="idx.ctrl.th3">Возможности в 4NECT</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>MELK-OA10 / OA21 / OF21</strong></td>
               <td>Lotus Lamp X</td>
-              <td>RGBIC: 234 эффекта Symphony, Scene DIY «дорога», скорость, гамма</td>
+              <td data-i18n="idx.ctrl.r1">RGBIC: 234 эффекта Symphony, Scene DIY «дорога», скорость, гамма</td>
             </tr>
             <tr>
               <td><strong>ELK-BLEDOM / BLEDDM / BLEDOB</strong></td>
               <td>Lotus Lantern, DuoCo Strip</td>
-              <td>Синхронный RGB, 19 режимов чипа, плавность EMA и Gamma 2.2</td>
+              <td data-i18n="idx.ctrl.r2">Синхронный RGB, 19 режимов чипа, плавность EMA и Gamma 2.2</td>
             </tr>
             <tr>
               <td><strong>Govee H618F / H617A / H6127</strong></td>
               <td>Govee Home</td>
-              <td>RGBIC: 15 живых зон для Ambilight и OpenRGB DDP</td>
+              <td data-i18n="idx.ctrl.r3">RGBIC: 15 живых зон для Ambilight и OpenRGB DDP</td>
             </tr>
             <tr>
               <td><strong>BanlanX SP611E / SP617E</strong></td>
               <td>BanlanX</td>
-              <td>RGBIC: 18 режимов (включая муз. чипа), длина и скорость</td>
+              <td data-i18n="idx.ctrl.r4">RGBIC: 18 режимов (включая муз. чипа), длина и скорость</td>
             </tr>
             <tr>
               <td><strong>Triones / QHM / Dream</strong></td>
               <td>HappyLighting</td>
-              <td>RGB и Dream RGBIC (210 режимов), авто-разблокировка PIN</td>
+              <td data-i18n="idx.ctrl.r5">RGB и Dream RGBIC (210 режимов), авто-разблокировка PIN</td>
             </tr>
           </tbody>
         </table>
@@ -360,24 +379,24 @@
 
     <section id="guides">
       <div class="container">
-        <h2>Подробные инструкции и руководства</h2>
-        <p class="section-sub">Пошаговые гайды по подключению популярных Bluetooth-контроллеров к Windows 10/11 и настройке цветомузыки.</p>
+        <h2 data-i18n="idx.guides.h2">Подробные инструкции и руководства</h2>
+        <p class="section-sub" data-i18n="idx.guides.sub">Пошаговые гайды по подключению популярных Bluetooth-контроллеров к Windows 10/11 и настройке цветомузыки.</p>
         <div class="grid">
           <a class="card" href="elk-bledom-windows.html" style="color:var(--text);">
-            <h3>🔌 ELK-BLEDOM и Lotus Lantern на ПК</h3>
-            <p>Подключение ELK-BLEDOM, ELK-BLEDDM, ELK-BLEDOB и DuoCo к Windows без телефона и решение частых проблем.</p>
+            <h3 data-i18n="idx.guides.g1.h">🔌 ELK-BLEDOM и Lotus Lantern на ПК</h3>
+            <p data-i18n="idx.guides.g1.p">Подключение ELK-BLEDOM, ELK-BLEDDM, ELK-BLEDOB и DuoCo к Windows без телефона и решение частых проблем.</p>
           </a>
           <a class="card" href="melk-oa10-pc.html" style="color:var(--text);">
-            <h3>🌈 MELK-OA10 / Lotus Lamp X (RGBIC)</h3>
-            <p>234 встроенных Symphony-эффекта и плавная многоцветная «дорога от края к краю» (Scene DIY Flow).</p>
+            <h3 data-i18n="idx.guides.g2.h">🌈 MELK-OA10 / Lotus Lamp X (RGBIC)</h3>
+            <p data-i18n="idx.guides.g2.p">234 встроенных Symphony-эффекта и плавная многоцветная «дорога от края к краю» (Scene DIY Flow).</p>
           </a>
           <a class="card" href="happylighting-pc.html" style="color:var(--text);">
-            <h3>⚡ HappyLighting и Triones на Windows</h3>
-            <p>Управление контроллерами QHM, Triones, BRGlight и Dream RGBIC напрямую через BLE без эмулятора.</p>
+            <h3 data-i18n="idx.guides.g3.h">⚡ HappyLighting и Triones на Windows</h3>
+            <p data-i18n="idx.guides.g3.p">Управление контроллерами QHM, Triones, BRGlight и Dream RGBIC напрямую через BLE без эмулятора.</p>
           </a>
           <a class="card" href="ambilight-music-rgb.html" style="color:var(--text);">
-            <h3>🎵 Цветомузыка от Spotify и Ambilight</h3>
-            <p>Светомузыка от конкретного окна, подсветка экрана на обычной RGB-ленте и мост с OpenRGB DDP.</p>
+            <h3 data-i18n="idx.guides.g4.h">🎵 Цветомузыка от Spotify и Ambilight</h3>
+            <p data-i18n="idx.guides.g4.p">Светомузыка от конкретного окна, подсветка экрана на обычной RGB-ленте и мост с OpenRGB DDP.</p>
           </a>
         </div>
       </div>
@@ -385,22 +404,22 @@
 
     <section id="faq">
       <div class="container">
-        <h2>Частые вопросы</h2>
+        <h2 data-i18n="idx.faq.h2">Частые вопросы</h2>
         <div class="faq-item">
-          <h3>Как подключить китайскую RGB-ленту к компьютеру по Bluetooth?</h3>
-          <p>Сначала полностью выключите Bluetooth на смартфоне (иначе телефон удерживает контроллер), не спаривайте ленту в стандартных настройках Windows, запустите скачанный файл <code>4NECT</code> (рекомендуется автономная сборка <code>standalone</code> — работает без установки .NET 8) и нажмите «Найти ленты».</p>
+          <h3 data-i18n="idx.faq.q1">Как подключить китайскую RGB-ленту к компьютеру по Bluetooth?</h3>
+          <p data-i18n-html="idx.faq.a1">Сначала полностью выключите Bluetooth на смартфоне (иначе телефон удерживает контроллер), не спаривайте ленту в стандартных настройках Windows, запустите скачанный файл <code>4NECT</code> (рекомендуется автономная сборка <code>standalone</code> — работает без установки .NET 8) и нажмите «Найти ленты».</p>
         </div>
         <div class="faq-item">
-          <h3>Почему Windows SmartScreen показывает предупреждение при первом запуске?</h3>
-          <p>4NECT — полностью открытый проект (MIT), а готовые <code>.exe</code> собираются автоматически серверами GitHub Actions из исходного кода репозитория (с контрольными суммами <code>SHA256SUMS.txt</code>). Поскольку сборка пока не подписана платным EV-сертификатом, при первом запуске нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>.</p>
+          <h3 data-i18n="idx.faq.q2">Почему Windows SmartScreen показывает предупреждение при первом запуске?</h3>
+          <p data-i18n-html="idx.faq.a2">4NECT — полностью открытый проект (MIT), а готовые <code>.exe</code> собираются автоматически серверами GitHub Actions из исходного кода репозитория (с контрольными суммами <code>SHA256SUMS.txt</code>). Поскольку сборка пока не подписана платным EV-сертификатом, при первом запуске нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>.</p>
         </div>
         <div class="faq-item">
-          <h3>Ленты видны в списке, но не подключаются — что делать?</h3>
-          <p>Нажмите кнопку <strong>«Сброс BT»</strong> рядом с кнопкой поиска: 4NECT перезагрузит Bluetooth-адаптер Windows (HCI Reset), обновит кэш BLE-адресов и заново подключит все ленты.</p>
+          <h3 data-i18n="idx.faq.q3">Ленты видны в списке, но не подключаются — что делать?</h3>
+          <p data-i18n-html="idx.faq.a3">Нажмите кнопку <strong>«↻ Сброс BT»</strong> рядом с кнопкой поиска: 4NECT перезагрузит Bluetooth-адаптер Windows (HCI Reset), обновит кэш BLE-адресов и заново подключит все ленты.</p>
         </div>
         <div class="faq-item">
-          <h3>English overview — What is 4NECT?</h3>
-          <p>4NECT is a free open-source Windows 10/11 desktop app (full English &amp; Russian UI, auto-detected from Windows) for controlling Chinese Bluetooth LE (BLE) RGB and RGBIC LED strips (ELK-BLEDOM, MELK-OA10, Lotus Lantern, Lotus Lamp X, HappyLighting, Triones, Govee RGBIC, BanlanX, LEDDMX, Magic Home) with per-app WASAPI Music Sync, Screen Ambilight, OpenRGB/SignalRGB DDP bridge, and zero cloud requirements.</p>
+          <h3 data-i18n="idx.faq.q4">Какую версию скачать: standalone или lite?</h3>
+          <p data-i18n-html="idx.faq.a4"><strong>standalone</strong> (~75 МБ) включает всё необходимое и запускается сразу на любой Windows 10/11 (x64) без установки .NET 8. <strong>lite</strong> (~26 МБ) занимает примерно на 110 МБ меньше ОЗУ и стартует быстрее, если у вас уже установлен <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 Desktop Runtime (x64)</a>. Обе сборки в простое потребляют ~0% ЦП.</p>
         </div>
       </div>
     </section>
@@ -408,14 +427,15 @@
 
   <div class="container">
     <footer>
-      <span><strong>4NECT</strong> v0.3.0 — Открытое приложение для Windows (MIT License)</span>
+      <span data-i18n-html="idx.footer.left"><strong>4NECT</strong> v0.3.0 — Открытое приложение для Windows (MIT License)</span>
       <span>
-        <a href="https://github.com/Laprince47/4nect/releases/latest">Скачать релиз</a> ·
+        <a href="https://github.com/Laprince47/4nect/releases/latest" data-i18n="footer.download">Скачать релиз</a> ·
         <a href="https://github.com/Laprince47/4nect/blob/main/LICENSE">MIT License</a> ·
         <a href="https://github.com/Laprince47/4nect">GitHub</a> ·
         <a href="https://t.me/fournect">Telegram @fournect</a>
       </span>
     </footer>
   </div>
+  <script src="i18n.js"></script>
 </body>
 </html>

@@ -38,8 +38,14 @@
     .brand-icon img { width: 19px; height: 19px; }
     .logo-light { display: none !important; }
     @media (prefers-color-scheme: light) { .logo-dark { display: none !important; } .logo-light { display: block !important; } }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
     .nav-links { display: flex; gap: 16px; font-size: 14px; }
     .nav-links a { color: var(--muted); }
+    .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--border); }
+    .lang-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background: var(--accent); color: var(--accent-fg); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
     main { padding: 42px 0 56px; }
     .crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.18; margin-bottom: 14px; }
@@ -61,7 +67,7 @@
     footer { border-top: 1px solid var(--border); padding: 24px 0 36px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   </style>
 </head>
-<body>
+<body data-page="happy">
   <header>
     <div class="container nav">
       <a class="brand" href="./">
@@ -71,70 +77,77 @@
         </span>
         <span>4NECT</span>
       </a>
-      <nav class="nav-links">
-        <a href="./">Главная</a>
-        <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
-        <a href="melk-oa10-pc.html">MELK-OA10</a>
-        <a href="ambilight-music-rgb.html">Ambilight и Музыка</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="./" data-i18n="nav.home">Главная</a>
+          <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
+          <a href="melk-oa10-pc.html">MELK-OA10</a>
+          <a href="ambilight-music-rgb.html" data-i18n="nav.ambilight">Ambilight и Музыка</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-set-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="container">
-    <p class="crumb"><a href="./">4NECT</a> → HappyLighting / Triones на ПК</p>
-    <h1>HappyLighting на ПК (Windows) без эмулятора — управление Triones, QHM и Dream</h1>
-    <p class="lead">
+    <p class="crumb" data-i18n-html="happy.crumb"><a href="./">4NECT</a> → HappyLighting / Triones на ПК</p>
+    <h1 data-i18n="happy.h1">HappyLighting на ПК (Windows) без эмулятора — управление Triones, QHM и Dream</h1>
+    <p class="lead" data-i18n-html="happy.lead">
       Мобильное приложение <strong>HappyLighting</strong> не имеет официальной версии для Windows, а в эмуляторах Android
       Bluetooth LE не работает. <strong>4NECT</strong> поддерживает протоколы семейства HappyLighting нативно на Windows 10/11
       через прямой BLE GATT — без спаривания и без телефона.
     </p>
 
     <div>
-      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest">⬇ Скачать 4NECT (v0.3.0)</a>
-      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect">Исходный код на GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest" data-i18n="cta.download">⬇ Скачать 4NECT (v0.3.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" data-i18n="cta.githubSource">Исходный код на GitHub</a>
     </div>
 
-    <h2>Какие контроллеры HappyLighting поддерживаются</h2>
+    <h2 data-i18n="happy.h2.ctrl">Какие контроллеры HappyLighting поддерживаются</h2>
     <div class="card">
       <ul>
-        <li><strong>Обычные RGB (протокол <code>0x56</code> и быстрый поток <code>0x78</code>):</strong> <code>Triones-</code>, <code>QHM-</code>, <code>BRGlight</code>, <code>LEDBlue</code>, <code>Dream-</code> (сервисы <code>0xFFD5 / 0xFFD9</code>, <code>0xFFE5 / 0xFFE9</code>).</li>
-        <li><strong>Адресные Dream RGBIC:</strong> <code>Dream=</code>, <code>Dream~</code>, <code>Dream#</code>, <code>QLAMP</code> — с поддержкой 210 аппаратных режимов.</li>
-        <li><strong>Автоматическая PIN-инициализация:</strong> 4NECT сам отправляет пакет разблокировки <code>CF 01 02 03 04 FC</code> и handshake при подключении.</li>
+        <li data-i18n-html="happy.c1"><strong>Обычные RGB (протокол <code>0x56</code> и быстрый поток <code>0x78</code>):</strong> <code>Triones-</code>, <code>QHM-</code>, <code>BRGlight</code>, <code>LEDBlue</code>, <code>Dream-</code> (сервисы <code>0xFFD5 / 0xFFD9</code>, <code>0xFFE5 / 0xFFE9</code>).</li>
+        <li data-i18n-html="happy.c2"><strong>Адресные Dream RGBIC:</strong> <code>Dream=</code>, <code>Dream~</code>, <code>Dream#</code>, <code>QLAMP</code> — с поддержкой 210 аппаратных режимов.</li>
+        <li data-i18n-html="happy.c3"><strong>Автоматическая PIN-инициализация:</strong> 4NECT сам отправляет пакет разблокировки <code>CF 01 02 03 04 FC</code> и handshake при подключении.</li>
       </ul>
     </div>
 
-    <h2>Как подключить ленту HappyLighting / QHM к компьютеру</h2>
+    <h2 data-i18n="happy.h2.steps">Как подключить ленту HappyLighting / QHM к компьютеру</h2>
     <div class="card">
       <ol>
-        <li>Полностью выключите Bluetooth на смартфоне (иначе телефон держит фоновое соединение и контроллер <code>QHM-</code> / <code>Triones-</code> перестаёт светиться в эфире).</li>
-        <li>Убедитесь, что устройство не добавлено в стандартный список «Параметры Windows → Bluetooth и устройства» (если есть — удалите).</li>
-        <li>Запустите скачанный <code>4NECT</code> (сборка <code>standalone</code> работает сразу на Windows 10/11 без установки .NET 8) и нажмите <strong>«Найти ленты»</strong> — приложение использует Active BLE Scanning для получения имени из Scan Response.</li>
-        <li>Если контроллер не реагирует на цвет, откройте настройки ленты и нажмите <strong>«Автоподбор протокола»</strong> (переберёт <code>Triones</code>, <code>Triones Fast</code>, <code>Triones Dream</code> и остальные профили).</li>
+        <li data-i18n-html="happy.s1">Полностью выключите Bluetooth на смартфоне (иначе телефон держит фоновое соединение и контроллер <code>QHM-</code> / <code>Triones-</code> перестаёт светиться в эфире).</li>
+        <li data-i18n-html="happy.s2">Убедитесь, что устройство не добавлено в стандартный список «Параметры Windows → Bluetooth и устройства» (если есть — удалите).</li>
+        <li data-i18n-html="happy.s3">Запустите скачанный <code>4NECT</code> (сборка <code>standalone</code> работает сразу на Windows 10/11 без установки .NET 8) и нажмите <strong>«Найти ленты»</strong> — приложение использует Active BLE Scanning для получения имени из Scan Response.</li>
+        <li data-i18n-html="happy.s4">Если контроллер не реагирует на цвет, откройте настройки ленты и нажмите <strong>«Автоподбор протокола»</strong> (переберёт <code>Triones</code>, <code>Triones Fast</code>, <code>Triones Dream</code> и остальные профили).</li>
       </ol>
     </div>
 
-    <h2>Другие руководства 4NECT</h2>
+    <h2 data-i18n="guides.moreHeading">Другие руководства 4NECT</h2>
     <div class="guides-grid">
       <a class="guide-link" href="elk-bledom-windows.html">
         <strong>ELK-BLEDOM / Lotus Lantern</strong>
-        <small>Подключение обычных RGB-лент к Windows без телефона</small>
+        <small data-i18n="guide.elk.desc">Подключение обычных RGB-лент к Windows без телефона</small>
       </a>
       <a class="guide-link" href="melk-oa10-pc.html">
         <strong>MELK-OA10 / Lotus Lamp X</strong>
-        <small>234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
+        <small data-i18n="guide.melk.desc">234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
       </a>
       <a class="guide-link" href="ambilight-music-rgb.html">
-        <strong>Цветомузыка и Ambilight</strong>
-        <small>Подсветка под Spotify, игры, экран и OpenRGB DDP</small>
+        <strong data-i18n="guide.ambi.title">Цветомузыка и Ambilight</strong>
+        <small data-i18n="guide.ambi.desc">Подсветка под Spotify, игры, экран и OpenRGB DDP</small>
       </a>
     </div>
   </main>
 
   <div class="container">
     <footer>
-      <span><strong>4NECT</strong> v0.3.0 — Windows 10/11 (MIT License)</span>
-      <span><a href="./">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
+      <span data-i18n-html="footer.appSub"><strong>4NECT</strong> v0.3.0 — Windows 10/11 (MIT License)</span>
+      <span><a href="./" data-i18n="footer.home">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
     </footer>
   </div>
+  <script src="i18n.js"></script>
 </body>
 </html>
