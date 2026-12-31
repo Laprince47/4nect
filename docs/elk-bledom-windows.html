@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELK-BLEDOM и Lotus Lantern на ПК (Windows) — подключение RGB-ленты без телефона | 4NECT</title>
+  <meta name="description" content="Пошаговая инструкция, как подключить китайскую Bluetooth RGB-ленту ELK-BLEDOM, ELK-BLEDDM, ELK-BLEDOB, LEDBLE (Lotus Lantern / DuoCo) к компьютеру Windows 10/11 без телефона и эмуляторов с помощью бесплатного приложения 4NECT." />
+  <meta name="keywords" content="elk-bledom windows, elk-bledom на пк, lotus lantern на компьютер, elk-bleddm подключение пк, elk-bledob windows, duoco strip pc, китайская rgb лента bluetooth пк, 4nect" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://laprince47.github.io/4nect/elk-bledom-windows.html" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://laprince47.github.io/4nect/elk-bledom-windows.html" />
+  <meta property="og:title" content="ELK-BLEDOM и Lotus Lantern на ПК (Windows) — 4NECT" />
+  <meta property="og:description" content="Бесплатная программа 4NECT для управления лентами ELK-BLEDOM, ELK-BLEDDM, ELK-BLEDOB и Lotus Lantern прямо с Windows 10/11: цветомузыка, Ambilight, авто-драйвер и сброс Bluetooth." />
+  <meta property="og:image" content="https://laprince47.github.io/4nect/logo.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Почему Windows не видит ленту ELK-BLEDOM / ELK-BLEDDM?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Выключите Bluetooth на смартфоне, чтобы мобильное приложение Lotus Lantern или DuoCo не удерживало фоновое BLE-соединение. Также удалите ленту из системных параметров Bluetooth Windows, так как 4NECT подключается к контроллеру напрямую через GATT."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Что делать, если ELK-BLEDOM путает красный и зелёный цвет?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Откройте настройки конкретной ленты в 4NECT и переключите «Порядок каналов» с RGB на GRB или BRG, затем проверьте тестовыми кнопками Красный / Зелёный / Синий."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Можно ли подключить сразу 2 или 3 ленты ELK-BLEDOM к одному ПК?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Да, 4NECT объединяет несколько Bluetooth-лент (например, ELK-BLEDDM, ELK-BLEDOB и MELK-OA10) в единую синхронную сеть с общим управлением цветом, цветомузыкой и Ambilight."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #141218; --surface: #1D1B22; --surface-hi: #27242F; --border: #3B3646;
+      --text: #ECE6F2; --muted: #B8B0C4; --accent: #D0BCFF; --accent-fg: #2A1459;
+      --accent-soft: rgba(208, 188, 255, 0.12);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #FEF7FF; --surface: #F3EDF7; --surface-hi: #EAE2F2; --border: #D2C9DD;
+        --text: #1D1B20; --muted: #524C5C; --accent: #6750A4; --accent-fg: #FFFFFF;
+        --accent-soft: rgba(103, 80, 164, 0.11);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 84%, transparent); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+    .brand-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-hi); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; }
+    .brand-icon img { width: 19px; height: 19px; }
+    .logo-light { display: none !important; }
+    @media (prefers-color-scheme: light) { .logo-dark { display: none !important; } .logo-light { display: block !important; } }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    main { padding: 42px 0 56px; }
+    .crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.18; margin-bottom: 14px; }
+    .lead { font-size: 16.5px; color: var(--muted); margin-bottom: 24px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 650; font-size: 14.5px; margin: 0 8px 10px 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-secondary { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    h2 { font-size: 22px; margin: 32px 0 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .card p, .card li { font-size: 14.5px; color: var(--muted); }
+    ol, ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    code { font-family: Consolas, monospace; font-size: 13px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px; color: var(--text); }
+    .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .guide-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text); }
+    .guide-link:hover { border-color: var(--accent); text-decoration: none; }
+    .guide-link small { display: block; color: var(--muted); margin-top: 4px; font-size: 12.5px; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0 36px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <span class="brand-icon">
+          <img class="logo-dark" src="logo-white.png" alt="4NECT" />
+          <img class="logo-light" src="logo-black.png" alt="4NECT" />
+        </span>
+        <span>4NECT</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./">Главная</a>
+        <a href="melk-oa10-pc.html">MELK-OA10</a>
+        <a href="happylighting-pc.html">HappyLighting</a>
+        <a href="ambilight-music-rgb.html">Ambilight и Музыка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="crumb"><a href="./">4NECT</a> → Инструкция ELK-BLEDOM / Lotus Lantern для ПК</p>
+    <h1>Как подключить RGB-ленту ELK-BLEDOM и Lotus Lantern к ПК на Windows</h1>
+    <p class="lead">
+      Популярные Bluetooth-ленты с Ozon, Wildberries и AliExpress под именами <code>ELK-BLEDOM</code>, <code>ELK-BLEDDM</code>,
+      <code>ELK-BLEDOB</code>, <code>LEDBLE</code> и <code>XROCKER</code> обычно управляются только со смартфона через приложения
+      <strong>Lotus Lantern</strong> или <strong>DuoCo Strip</strong>. Бесплатная программа <strong>4NECT</strong> позволяет
+      управлять ими напрямую с Windows 10/11 — без телефона, эмуляторов и облачных аккаунтов.
+    </p>
+
+    <div>
+      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">⬇ Скачать 4Nect.exe (v0.3.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect">Открыть на GitHub</a>
+    </div>
+
+    <h2>Пошаговое подключение ELK-BLEDOM к компьютеру</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Выключите Bluetooth на телефоне.</strong> Контроллер <code>ELK-BLEDOM</code> держит только одно активное подключение одновременно — пока смартфон рядом, Windows не увидит ленту в эфире.</li>
+        <li><strong>Не добавляйте ленту через «Параметры Windows → Bluetooth».</strong> Если ранее вы уже пытались спарить её вручную, нажмите «Удалить устройство». 4NECT подключается напрямую к GATT-сервису <code>0xFFF0 / 0xFFF3</code>.</li>
+        <li><strong>Запустите <code>4Nect.exe</code></strong> (требуется Windows 10/11 и <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 Desktop Runtime</a>) и нажмите в левой панели <strong>«Найти ленты»</strong>.</li>
+        <li><strong>Нажмите «Подключить»</strong> напротив вашей ленты (<code>ELK-BLEDOM</code>, <code>ELK-BLEDDM</code>, <code>ELK-BLEDOB</code> и др.). Авто-драйвер сам подберёт протокол, гамма-коррекцию Gamma 2.2 и оптимальную плавность.</li>
+      </ol>
+    </div>
+
+    <h2>Что умеет 4NECT с лентами ELK-BLEDOM</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Объединение 2–3 лент в одну сеть:</strong> все ленты синхронно меняют цвет, мигают в бит или повторяют экран монитора.</li>
+        <li><strong>Плавные тёмные переходы (Gamma 2.2 + EMA):</strong> убирает резкие «ступеньки» ШИМ на дешёвых контроллерах.</li>
+        <li><strong>19 встроенных режимов чипа + 19 плавных переливов + стробоскоп.</strong></li>
+        <li><strong>Цветомузыка от конкретного приложения:</strong> Spotify, браузер, игра или весь звук ПК через WASAPI.</li>
+        <li><strong>Кнопка «Сброс BT»:</strong> если Windows-адаптер (например, USB-свисток CSR8510) завис и не подключается к видимым лентам — 1 клик делает HCI Reset, обновляет кэш BLE и переподключает сеть.</li>
+      </ul>
+    </div>
+
+    <h2>Частые проблемы и быстрые решения</h2>
+    <div class="card">
+      <h3>Перепутаны цвета (красный горит зелёным или синим)</h3>
+      <p>Нажмите на иконку настроек (ползунки) у карточки ленты → выберите <strong>Порядок каналов</strong> (чаще всего <code>GRB</code> или <code>BRG</code>) и проверьте кнопками «Красный / Зелёный / Синий».</p>
+    </div>
+    <div class="card">
+      <h3>Лента видна в поиске, но не подключается</h3>
+      <p>Нажмите кнопку <strong>«↻ Сброс BT»</strong> рядом с «Найти ленты». Приложение перезагрузит радиомодуль Bluetooth, прогреет кэш BLE-адресов и заново подключит все ленты.</p>
+    </div>
+
+    <h2>Другие руководства 4NECT</h2>
+    <div class="guides-grid">
+      <a class="guide-link" href="melk-oa10-pc.html">
+        <strong>MELK-OA10 / Lotus Lamp X</strong>
+        <small>234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
+      </a>
+      <a class="guide-link" href="happylighting-pc.html">
+        <strong>HappyLighting / Triones на ПК</strong>
+        <small>Подключение QHM, Triones и Dream RGBIC к Windows</small>
+      </a>
+      <a class="guide-link" href="ambilight-music-rgb.html">
+        <strong>Цветомузыка и Ambilight</strong>
+        <small>Подсветка под Spotify, игры, экран и OpenRGB DDP</small>
+      </a>
+    </div>
+  </main>
+
+  <div class="container">
+    <footer>
+      <span><strong>4NECT</strong> v0.3.0 — Windows 10/11 (.NET 8)</span>
+      <span><a href="./">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
+    </footer>
+  </div>
+</body>
+</html>

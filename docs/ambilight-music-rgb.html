@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цветомузыка от Spotify и Ambilight на обычной Bluetooth RGB-ленте для ПК | 4NECT</title>
+  <meta name="description" content="Как сделать цветомузыку под бас и бит от Spotify/игр и Ambilight-подсветку экрана на обычной китайской Bluetooth RGB или RGBIC ленте в Windows 10/11 без Arduino и паяльника. Бесплатное приложение 4NECT." />
+  <meta name="keywords" content="цветомузыка rgb лента пк, ambilight на обычной rgb ленте, подсветка экрана bluetooth лента windows, светомузыка от spotify windows, openrgb bluetooth led ddp, 4nect" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://laprince47.github.io/4nect/ambilight-music-rgb.html" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://laprince47.github.io/4nect/ambilight-music-rgb.html" />
+  <meta property="og:title" content="Цветомузыка от Spotify и Ambilight на обычной RGB-ленте — 4NECT" />
+  <meta property="og:description" content="Превратите обычную Bluetooth RGB/RGBIC ленту в Ambilight и цветомузыку от конкретного приложения (Spotify, браузер, игры) на Windows 10/11." />
+  <meta property="og:image" content="https://laprince47.github.io/4nect/logo.png" />
+
+  <style>
+    :root {
+      --bg: #141218; --surface: #1D1B22; --surface-hi: #27242F; --border: #3B3646;
+      --text: #ECE6F2; --muted: #B8B0C4; --accent: #D0BCFF; --accent-fg: #2A1459;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #FEF7FF; --surface: #F3EDF7; --surface-hi: #EAE2F2; --border: #D2C9DD;
+        --text: #1D1B20; --muted: #524C5C; --accent: #6750A4; --accent-fg: #FFFFFF;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 84%, transparent); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+    .brand-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-hi); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; }
+    .brand-icon img { width: 19px; height: 19px; }
+    .logo-light { display: none !important; }
+    @media (prefers-color-scheme: light) { .logo-dark { display: none !important; } .logo-light { display: block !important; } }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    main { padding: 42px 0 56px; }
+    .crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.18; margin-bottom: 14px; }
+    .lead { font-size: 16.5px; color: var(--muted); margin-bottom: 24px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 650; font-size: 14.5px; margin: 0 8px 10px 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-secondary { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    h2 { font-size: 22px; margin: 32px 0 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+    .card p, .card li { font-size: 14.5px; color: var(--muted); }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    code { font-family: Consolas, monospace; font-size: 13px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px; color: var(--text); }
+    .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .guide-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text); }
+    .guide-link:hover { border-color: var(--accent); text-decoration: none; }
+    .guide-link small { display: block; color: var(--muted); margin-top: 4px; font-size: 12.5px; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0 36px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <span class="brand-icon">
+          <img class="logo-dark" src="logo-white.png" alt="4NECT" />
+          <img class="logo-light" src="logo-black.png" alt="4NECT" />
+        </span>
+        <span>4NECT</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./">Главная</a>
+        <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
+        <a href="melk-oa10-pc.html">MELK-OA10</a>
+        <a href="happylighting-pc.html">HappyLighting</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="crumb"><a href="./">4NECT</a> → Цветомузыка и Ambilight</p>
+    <h1>Цветомузыка от Spotify и Ambilight на обычной Bluetooth RGB-ленте (без Arduino)</h1>
+    <p class="lead">
+      Не нужно покупать дорогие комплекты с камерой на монитор или паять контроллер на Arduino. <strong>4NECT</strong>
+      превращает обычную Bluetooth-ленту (<code>ELK-BLEDOM</code>, <code>MELK-OA10</code>, <code>Govee</code>,
+      <code>Triones</code>, <code>BanlanX</code>) в живой Ambilight комнаты и умную цветомузыку прямо на Windows 10/11.
+    </p>
+
+    <div>
+      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">⬇ Скачать 4Nect.exe (v0.3.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect">Открыть на GitHub</a>
+    </div>
+
+    <h2>Цветомузыка от конкретного приложения (Spotify, браузер, игра)</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Захват отдельного окна (WASAPI Process Loopback):</strong> вверху «Монитора света» нажмите на кнопку <code>♫ Весь ПК ▾</code> и выберите только <strong>Spotify</strong>, <strong>Chrome</strong> или конкретную игру — звуки Discord и уведомлений Windows не будут сбивать ритм.</li>
+        <li><strong>Адаптивный Auto-Gain (AGC) + FFT 2048:</strong> музыка одинаково живо отрабатывает и на 15% громкости ночью, и на 100%, а в тишине шум не мигает.</li>
+        <li><strong>Режим «Под басс» (32–130 Гц) и 14 сценариев:</strong> от мягкого лампового вечера до клубного качающего баса и музыкального стробоскопа.</li>
+      </ul>
+    </div>
+
+    <h2>Ambilight (подсветка в цвет экрана) и гибрид «Экран + Звук»</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Для обычной RGB-ленты:</strong> захват краёв экрана, атмосферы всего кадра, сочного акцента или панорамы на 2–3 ленты в комнате с автоматическим отсечением чёрных полос фильмов.</li>
+        <li><strong>Для Govee RGBIC (15 зон):</strong> визуальный редактор привязки сегментов <code>S1–S15</code> к левой, верхней, правой и нижней сторонам монитора.</li>
+        <li><strong>Гибрид «Экран + Звук»:</strong> цвет берётся с монитора, а громкость и удары баса динамически модулируют яркость и вспышки.</li>
+      </ul>
+    </div>
+
+    <h2>Связка с OpenRGB и SignalRGB (UDP DDP :4048)</h2>
+    <div class="card">
+      <p>Если вы используете <strong>OpenRGB Effects</strong>, <strong>SignalRGB</strong> или <strong>LedFx</strong> для подсветки ПК, включите в <code>Настройки → Сеть (DDP)</code> приёмник на порту <code>4048</code> и добавьте в OpenRGB сетевое устройство WLED/DDP на <code>127.0.0.1:4048</code> — ваши Bluetooth-ленты синхронизируются с кулерами и клавиатурой.</p>
+    </div>
+
+    <h2>Другие руководства 4NECT</h2>
+    <div class="guides-grid">
+      <a class="guide-link" href="elk-bledom-windows.html">
+        <strong>ELK-BLEDOM / Lotus Lantern</strong>
+        <small>Подключение обычных RGB-лент к Windows без телефона</small>
+      </a>
+      <a class="guide-link" href="melk-oa10-pc.html">
+        <strong>MELK-OA10 / Lotus Lamp X</strong>
+        <small>234 Symphony-эффекта и «дорога от края к краю» на ПК</small>
+      </a>
+      <a class="guide-link" href="happylighting-pc.html">
+        <strong>HappyLighting / Triones на ПК</strong>
+        <small>Подключение QHM, Triones и Dream RGBIC к Windows</small>
+      </a>
+    </div>
+  </main>
+
+  <div class="container">
+    <footer>
+      <span><strong>4NECT</strong> v0.3.0 — Windows 10/11 (.NET 8)</span>
+      <span><a href="./">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MELK-OA10 и Lotus Lamp X на ПК (Windows) — 234 режима Symphony и дорога RGBIC | 4NECT</title>
+  <meta name="description" content="Как управлять адресной RGBIC-лентой MELK-OA10, MELK-OA21, MELK-OF21 (приложение Lotus Lamp X) с компьютера Windows 10/11. Все 234 встроенных эффекта Symphony, плавная многоцветная дорога от края к краю (Scene DIY Flow), светомузыка и Ambilight в 4NECT." />
+  <meta name="keywords" content="melk-oa10 windows, melk-oa10 на пк, lotus lamp x на компьютер, lotus lamp x pc, melk-of21 windows, symphony rgbic pc, rgbic лента дорога пк, 4nect" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://laprince47.github.io/4nect/melk-oa10-pc.html" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://laprince47.github.io/4nect/melk-oa10-pc.html" />
+  <meta property="og:title" content="MELK-OA10 / Lotus Lamp X на ПК (Windows) — 4NECT RGBIC" />
+  <meta property="og:description" content="Выделенный драйвер MELK-OA10 / Symphony RGBIC в 4NECT: 234 эффекта на чипе, многоцветный градиент «дорога» (Scene DIY Flow), Gamma 2.2 и синхронизация с другими лентами." />
+  <meta property="og:image" content="https://laprince47.github.io/4nect/logo.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Чем драйвер MELK-OA10 в 4NECT отличается от обычного ELK-BLEDOM?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Выделенный протокол MelkSymphonyProtocol поддерживает все 234 аппаратных Symphony-режима (0-233), отдельную команду скорости 7E 04 02, яркость чипа 7E 07 01 и многоцветный Scene DIY Flow (плавная дорога градиента от края к краю)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Будет ли MELK-OA10 синхронно работать с обычными лентами ELK-BLEDDM и ELK-BLEDOB?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Да. Во всех общих режимах (Цвет, Переливы, Стробоскоп, Светомузыка, Экран) все ленты работают синхронно, а при запуске аппаратной дороги на MELK-OA10 поленточный флаг защиты не мешает работе остальных лент."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #141218; --surface: #1D1B22; --surface-hi: #27242F; --border: #3B3646;
+      --text: #ECE6F2; --muted: #B8B0C4; --accent: #D0BCFF; --accent-fg: #2A1459;
+      --accent-soft: rgba(208, 188, 255, 0.12);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #FEF7FF; --surface: #F3EDF7; --surface-hi: #EAE2F2; --border: #D2C9DD;
+        --text: #1D1B20; --muted: #524C5C; --accent: #6750A4; --accent-fg: #FFFFFF;
+        --accent-soft: rgba(103, 80, 164, 0.11);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 84%, transparent); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+    .brand-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-hi); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; }
+    .brand-icon img { width: 19px; height: 19px; }
+    .logo-light { display: none !important; }
+    @media (prefers-color-scheme: light) { .logo-dark { display: none !important; } .logo-light { display: block !important; } }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    main { padding: 42px 0 56px; }
+    .crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 12px; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.18; margin-bottom: 14px; }
+    .lead { font-size: 16.5px; color: var(--muted); margin-bottom: 24px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 650; font-size: 14.5px; margin: 0 8px 10px 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-secondary { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    h2 { font-size: 22px; margin: 32px 0 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .card p, .card li { font-size: 14.5px; color: var(--muted); }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    code { font-family: Consolas, monospace; font-size: 13px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px; color: var(--text); }
+    .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .guide-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text); }
+    .guide-link:hover { border-color: var(--accent); text-decoration: none; }
+    .guide-link small { display: block; color: var(--muted); margin-top: 4px; font-size: 12.5px; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0 36px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <span class="brand-icon">
+          <img class="logo-dark" src="logo-white.png" alt="4NECT" />
+          <img class="logo-light" src="logo-black.png" alt="4NECT" />
+        </span>
+        <span>4NECT</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./">Главная</a>
+        <a href="elk-bledom-windows.html">ELK-BLEDOM</a>
+        <a href="happylighting-pc.html">HappyLighting</a>
+        <a href="ambilight-music-rgb.html">Ambilight и Музыка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="crumb"><a href="./">4NECT</a> → Драйвер MELK-OA10 / Lotus Lamp X</p>
+    <span class="tag">RGBIC • Symphony 234 режима • Scene DIY Flow</span>
+    <h1>Управление RGBIC-лентой MELK-OA10 и Lotus Lamp X с компьютера Windows</h1>
+    <p class="lead">
+      Большинство программ для ПК определяют контроллеры <code>MELK-OA10</code>, <code>MELK-OA21</code>, <code>MELK-OF21</code>,
+      <code>MELK-OC10</code>, <code>MELK-OF10</code> и <code>MELK-OG10</code> как простую одноцветную ленту.
+      В <strong>4NECT v0.3.0</strong> встроен выделенный драйвер <strong>MELK-OA10 / Symphony RGBIC</strong>, который полностью
+      раскрывает аппаратные возможности контроллера Lotus Lamp X прямо на Windows 10/11.
+    </p>
+
+    <div>
+      <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">⬇ Скачать 4Nect.exe (v0.3.0)</a>
+      <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect">Репозиторий GitHub</a>
+    </div>
+
+    <h2>Эксклюзивные возможности для MELK-OA10 в 4NECT</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Авто-драйвер при подключении:</strong> 4NECT автоматически распознаёт <code>MELK-OA10</code>, вешает на карточку бейдж <strong>RGBIC</strong>, включает Gamma 2.2 и плавность переходов без ступенек.</li>
+        <li><strong>Суперплавная «дорога от края к краю» (Scene DIY Flow):</strong> загрузка 10-точечного плавного многоцветного градиента прямо в микроконтроллер ленты (<code>7E 32 / 7E 33 / 7E 34</code>) — в режиме статики или непрерывного течения по всей длине ленты.</li>
+        <li><strong>Все 234 встроенных эффекта Symphony (0–233):</strong> удобная фильтрация по категориям (Шторки, Бегущая вода, Кометы, Потоки, Накопление, Переходы) + быстрые кнопки «дороги» в настройках ленты и во вкладке «Переливы».</li>
+        <li><strong>Аппаратная скорость и яркость чипа:</strong> корректная команда скорости <code>7E 04 02</code> и яркости <code>7E 07 01</code>, не ломающая эффекты на чипе.</li>
+        <li><strong>Мгновенный возврат в общую сеть:</strong> переключите любой общий режим (Цвет, Светомузыка, Экран) или нажмите «Вернуть в общую сеть» — <code>MELK-OA10</code> мгновенно вернётся в синхронную работу вместе с остальными лентами.</li>
+      </ul>
+    </div>
+
+    <h2>Поддерживаемые модели серии MELK-Ox</h2>
+    <div class="card">
+      <p>Автоматически определяются: <code>MELK-OA10</code>, <code>MELK-OA21</code>, <code>MELK-OF21</code>, <code>MELK-OC10</code>, <code>MELK-OF10</code>, <code>MELK-OG10</code>. Если ваша лента от <strong>Lotus Lamp X</strong> имеет другое имя, выберите протокол <em>«MELK-OA10 / Symphony RGBIC (Lotus Lamp X)»</em> вручную в настройках ленты.</p>
+    </div>
+
+    <h2>Другие руководства 4NECT</h2>
+    <div class="guides-grid">
+      <a class="guide-link" href="elk-bledom-windows.html">
+        <strong>ELK-BLEDOM / Lotus Lantern</strong>
+        <small>Подключение обычных RGB-лент к Windows без телефона</small>
+      </a>
+      <a class="guide-link" href="happylighting-pc.html">
+        <strong>HappyLighting / Triones на ПК</strong>
+        <small>Подключение QHM, Triones и Dream RGBIC к Windows</small>
+      </a>
+      <a class="guide-link" href="ambilight-music-rgb.html">
+        <strong>Цветомузыка и Ambilight</strong>
+        <small>Подсветка под Spotify, игры, экран и OpenRGB DDP</small>
+      </a>
+    </div>
+  </main>
+
+  <div class="container">
+    <footer>
+      <span><strong>4NECT</strong> v0.3.0 — Windows 10/11 (.NET 8)</span>
+      <span><a href="./">На главную</a> · <a href="https://github.com/Laprince47/4nect">GitHub</a> · <a href="https://t.me/fournect">Telegram</a></span>
+    </footer>
+  </div>
+</body>
+</html>
