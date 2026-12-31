@@ -76,6 +76,15 @@ public partial class MainWindow : Window
     private bool _headerCompactState;
     private bool _innerCompactState;
     private long _lastUiFrameTickMs;
+    private int _uiFramePending;
+    private RgbColor? _lastMasterSwatchColor;
+    private long _lastCompactPreviewHash;
+    private bool _hasCompactPreviewHash;
+    private string _lastBeatUiSignature = string.Empty;
+    private int _lastDisplayedBpm = -1;
+    private string _lastDdpStatsText = string.Empty;
+    private string _lastEqBrushKey = string.Empty;
+    private bool _eqBarsWereIdle;
     private long _lastBeatLogoPulseTickMs;
     private long _lastScanListRefreshTickMs;
 
@@ -237,12 +246,27 @@ public partial class MainWindow : Window
     private void UpdateWindowRenderingActive()
     {
         _isWindowRenderingActive = IsVisible && WindowState != WindowState.Minimized;
-        if (!_isWindowRenderingActive)
+        if (_isWindowRenderingActive)
+        {
+            ResetLiveMonitorRenderCache();
+        }
+        else
         {
             StopAudioPillWakeAnimation();
             if (AudioSourcePopup != null && AudioSourcePopup.IsOpen)
                 AudioSourcePopup.IsOpen = false;
         }
+    }
+
+    private void ResetLiveMonitorRenderCache()
+    {
+        _lastMasterSwatchColor = null;
+        _hasCompactPreviewHash = false;
+        _lastBeatUiSignature = string.Empty;
+        _lastDisplayedBpm = -1;
+        _lastDdpStatsText = string.Empty;
+        _lastEqBrushKey = string.Empty;
+        _eqBarsWereIdle = false;
     }
 
     private void UpdateWindowChromeState()
@@ -1039,6 +1063,7 @@ public partial class MainWindow : Window
         UpdateAudioStatusBadges();
         UpdateScreenStatusBadges();
         UpdateDdpStatusUi();
+        ResetLiveMonitorRenderCache();
     }
 
     private void UpdateWindowsAccentPreviewDot()
@@ -1107,6 +1132,7 @@ public partial class MainWindow : Window
 
         // Animate the 4NECT emblem mark cleanly (rotation + scale morph + cross-fade + ripple ring)
         AnimateBrandIconForTheme(toLight, animate);
+        ResetLiveMonitorRenderCache();
         if (AboutLogoWhite != null) AboutLogoWhite.Opacity = toLight ? 0.0 : 1.0;
         if (AboutLogoBlack != null) AboutLogoBlack.Opacity = toLight ? 1.0 : 0.0;
         UpdateCombinedStatusBadge();
@@ -2693,148 +2719,202 @@ public partial class MainWindow : Window
             return;
 
         long nowTick = Environment.TickCount64;
-        if (nowTick - _lastUiFrameTickMs < 16)
+        // 30 FPS UI preview cadence keeps live animations crisp while halving WPF render-thread load (BLE stays 60 FPS)
+        if (nowTick - _lastUiFrameTickMs < 33)
             return;
+
+        // Single-flight guard prevents Dispatcher queue backlog if WPF is busy resizing/rendering
+        if (Interlocked.CompareExchange(ref _uiFramePending, 1, 0) != 0)
+            return;
+
         _lastUiFrameTickMs = nowTick;
 
-        Dispatcher.BeginInvoke(() =>
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Render, () =>
         {
-            if (!_isWindowRenderingActive)
-                return;
+            try
+            {
+                if (!_isWindowRenderingActive)
+                    return;
 
-            var cfg = _manager.Config;
-            bool isAudioMode = IsCurrentModeAudioDriven();
+                var cfg = _manager.Config;
+                bool isAudioMode = IsCurrentModeAudioDriven();
 
-            if (isAudioMode)
-            {
-                SpectrumVisualizer.UpdateFrame(snapshot.Audio);
-                UpdateMiniEqualizerBars(snapshot.Audio);
-            }
-            else
-            {
-                UpdateCompactLightPreviewBar(snapshot);
-            }
-
-            if (cfg.ControlMode is ControlMode.StaticColor or ControlMode.IcEffect)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Collapsed;
-            }
-            else if (cfg.ControlMode == ControlMode.Strobe)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                if (cfg.StrobeMode.IsMusicStrobe())
+                if (isAudioMode)
                 {
-                    bool beatHit = snapshot.Audio.BeatPulse > 0.35f;
-                    BeatIndicatorPill.Background = (Brush)FindResource(beatHit ? "BeatActiveBgBrush" : "BadgeBgBrush");
-                    BeatIndicatorPill.BorderBrush = (Brush)FindResource(beatHit ? "BeatActiveBorderBrush" : "BorderSubtleBrush");
-                    BeatDot.Fill = (Brush)FindResource(beatHit ? "CtaFgBrush" : (snapshot.Audio.IsActiveAudio ? "WarningBrush" : "TextSecondaryBrush"));
-                    BeatText.Text = beatHit ? L("Стробоскоп · удар", "Strobe · beat") : (snapshot.Audio.IsActiveAudio ? L("Стробоскоп под музыку", "Music strobe") : L("Ждём звук", "Waiting for audio"));
-                    BeatText.Foreground = (Brush)FindResource(beatHit ? "CtaFgBrush" : "TextSecondaryBrush");
-                    if (beatHit)
-                        PulseLogoOnBeat();
+                    SpectrumVisualizer.UpdateFrame(snapshot.Audio);
+                    UpdateMiniEqualizerBars(snapshot.Audio);
                 }
                 else
                 {
-                    BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
-                    BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
-                    BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                    BeatText.Text = L("Стробоскоп", "Strobe");
-                    BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
+                    UpdateCompactLightPreviewBar(snapshot);
                 }
-            }
-            else if (cfg.ControlMode == ControlMode.ScreenSync)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
-                BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
-                BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = _manager.ScreenService.IsCapturing ? L("Захват экрана", "Screen capture") : L("Экран на паузе", "Screen paused");
-                BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
-            }
-            else if (cfg.ControlMode == ControlMode.ScreenMusicSync)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                bool beatHit = snapshot.Audio.BeatPulse > 0.35f;
-                BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
-                BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
-                BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = beatHit ? L("Экран + звук · удар", "Screen + Audio · beat") : L("Экран + звук", "Screen + Audio");
-                BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
-                if (beatHit)
-                    PulseLogoOnBeat();
-            }
-            else if (cfg.ControlMode == ControlMode.DdpNetwork)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                bool activeDdp = snapshot.Ddp.IsActive;
-                BeatIndicatorPill.Background = (Brush)FindResource(activeDdp ? "BeatActiveBgBrush" : "BadgeBgBrush");
-                BeatIndicatorPill.BorderBrush = (Brush)FindResource(activeDdp ? "BeatActiveBorderBrush" : "BorderSubtleBrush");
-                BeatDot.Fill = (Brush)FindResource(activeDdp ? "CtaFgBrush" : "WarningBrush");
-                BeatText.Text = activeDdp ? $"DDP · {_manager.DdpService.IncomingFps} fps" : L("Ждём DDP", "Waiting for DDP");
-                BeatText.Foreground = (Brush)FindResource(activeDdp ? "CtaFgBrush" : "TextSecondaryBrush");
-            }
-            else if (snapshot.Audio.BeatPulse > 0.35f)
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
-                BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
-                BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = L("Удар", "Beat");
-                BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
-                PulseLogoOnBeat();
-            }
-            else
-            {
-                BeatIndicatorPill.Visibility = Visibility.Visible;
-                BeatIndicatorPill.Background = (Brush)FindResource("BadgeBgBrush");
-                BeatIndicatorPill.BorderBrush = (Brush)FindResource("BorderSubtleBrush");
-                BeatDot.Fill = (Brush)FindResource("TextSecondaryBrush");
-                BeatText.Text = snapshot.Audio.IsActiveAudio ? L("Слушаем музыку", "Listening") : L("Ждём звук", "Waiting for audio");
-                BeatText.Foreground = (Brush)FindResource("TextSecondaryBrush");
-            }
 
-            if (snapshot.Audio.EstimatedBpm > 0 && isAudioMode)
-            {
-                BpmBadge.Visibility = Visibility.Visible;
-                BpmText.Text = $"~{snapshot.Audio.EstimatedBpm} BPM";
-            }
-            else
-            {
-                BpmBadge.Visibility = Visibility.Collapsed;
-            }
+                UpdateBeatIndicatorCached(cfg, snapshot);
 
-            var mc = snapshot.MasterPreviewColor;
-            MasterColorSwatch.Background = new SolidColorBrush(Color.FromRgb(mc.R, mc.G, mc.B));
-
-            if (cfg.ControlMode is ControlMode.ScreenSync or ControlMode.ScreenMusicSync && ScreenPreviewBar != null)
-            {
-                ScreenPreviewBar.UpdateSegments(snapshot.Screen.HorizontalPreview16);
-            }
-
-            if (cfg.ControlMode == ControlMode.DdpNetwork)
-            {
-                if (DdpPreviewBar != null)
+                int nextBpm = (snapshot.Audio.EstimatedBpm > 0 && isAudioMode) ? snapshot.Audio.EstimatedBpm : 0;
+                if (nextBpm != _lastDisplayedBpm)
                 {
-                    var ddpPixels = snapshot.Ddp.IsActive && snapshot.Ddp.Pixels.Length > 0
-                        ? snapshot.Ddp.Pixels
-                        : new RgbColor[16];
-                    DdpPreviewBar.UpdateSegments(ddpPixels);
+                    _lastDisplayedBpm = nextBpm;
+                    if (nextBpm > 0)
+                    {
+                        BpmBadge.Visibility = Visibility.Visible;
+                        BpmText.Text = $"~{nextBpm} BPM";
+                    }
+                    else
+                    {
+                        BpmBadge.Visibility = Visibility.Collapsed;
+                    }
                 }
-                if (DdpStatsText != null)
+
+                var mc = snapshot.MasterPreviewColor;
+                if (!_lastMasterSwatchColor.HasValue || _lastMasterSwatchColor.Value != mc)
                 {
-                    string senderPart = string.IsNullOrWhiteSpace(_manager.DdpService.LastSender)
-                        ? string.Empty
-                        : $" • Источник: {_manager.DdpService.LastSender}";
-                    DdpStatsText.Text = $"Пакетов: {_manager.DdpService.PacketsReceived} • Входной поток: {_manager.DdpService.IncomingFps} FPS • Пикселей: {snapshot.Ddp.Pixels.Length}{senderPart}";
+                    _lastMasterSwatchColor = mc;
+                    var swatchBrush = new SolidColorBrush(Color.FromRgb(mc.R, mc.G, mc.B));
+                    swatchBrush.Freeze();
+                    MasterColorSwatch.Background = swatchBrush;
+                }
+
+                if (cfg.ControlMode is ControlMode.ScreenSync or ControlMode.ScreenMusicSync && ScreenPreviewBar != null)
+                {
+                    ScreenPreviewBar.UpdateSegments(snapshot.Screen.HorizontalPreview16);
+                }
+
+                if (cfg.ControlMode == ControlMode.DdpNetwork)
+                {
+                    if (DdpPreviewBar != null)
+                    {
+                        var ddpPixels = snapshot.Ddp.IsActive && snapshot.Ddp.Pixels.Length > 0
+                            ? snapshot.Ddp.Pixels
+                            : Array.Empty<RgbColor>();
+                        if (ddpPixels.Length > 0)
+                            DdpPreviewBar.UpdateSegments(ddpPixels);
+                        else
+                            DdpPreviewBar.UpdateSolid(RgbColor.Black, 16);
+                    }
+                    if (DdpStatsText != null)
+                    {
+                        string senderPart = string.IsNullOrWhiteSpace(_manager.DdpService.LastSender)
+                            ? string.Empty
+                            : $" • Источник: {_manager.DdpService.LastSender}";
+                        string statsText = $"Пакетов: {_manager.DdpService.PacketsReceived} • Входной поток: {_manager.DdpService.IncomingFps} FPS • Пикселей: {snapshot.Ddp.Pixels.Length}{senderPart}";
+                        if (!string.Equals(statsText, _lastDdpStatsText, StringComparison.Ordinal))
+                        {
+                            _lastDdpStatsText = statsText;
+                            DdpStatsText.Text = statsText;
+                        }
+                    }
+                }
+
+                foreach (var kv in snapshot.StripFrames)
+                {
+                    if (_stripPreviews.TryGetValue(kv.Key, out var preview))
+                        preview.UpdateSegments(kv.Value.SegmentColors);
                 }
             }
-
-            foreach (var kv in snapshot.StripFrames)
+            finally
             {
-                if (_stripPreviews.TryGetValue(kv.Key, out var preview))
-                    preview.UpdateSegments(kv.Value.SegmentColors);
+                Interlocked.Exchange(ref _uiFramePending, 0);
             }
         });
+    }
+
+    private void UpdateBeatIndicatorCached(AppConfig cfg, NetworkFrameSnapshot snapshot)
+    {
+        bool visible = true;
+        string bgKey = "BadgeBgBrush";
+        string borderKey = "BorderSubtleBrush";
+        string dotKey = "TextSecondaryBrush";
+        string fgKey = "TextSecondaryBrush";
+        string text = string.Empty;
+        bool pulseLogo = false;
+
+        if (cfg.ControlMode is ControlMode.StaticColor or ControlMode.IcEffect)
+        {
+            visible = false;
+        }
+        else if (cfg.ControlMode == ControlMode.Strobe)
+        {
+            if (cfg.StrobeMode.IsMusicStrobe())
+            {
+                bool beatHit = snapshot.Audio.BeatPulse > 0.35f;
+                bgKey = beatHit ? "BeatActiveBgBrush" : "BadgeBgBrush";
+                borderKey = beatHit ? "BeatActiveBorderBrush" : "BorderSubtleBrush";
+                dotKey = beatHit ? "CtaFgBrush" : (snapshot.Audio.IsActiveAudio ? "WarningBrush" : "TextSecondaryBrush");
+                fgKey = beatHit ? "CtaFgBrush" : "TextSecondaryBrush";
+                text = beatHit ? L("Стробоскоп · удар", "Strobe · beat") : (snapshot.Audio.IsActiveAudio ? L("Стробоскоп под музыку", "Music strobe") : L("Ждём звук", "Waiting for audio"));
+                pulseLogo = beatHit;
+            }
+            else
+            {
+                bgKey = "BeatActiveBgBrush";
+                borderKey = "BeatActiveBorderBrush";
+                dotKey = "CtaFgBrush";
+                fgKey = "CtaFgBrush";
+                text = L("Стробоскоп", "Strobe");
+            }
+        }
+        else if (cfg.ControlMode == ControlMode.ScreenSync)
+        {
+            bgKey = "BeatActiveBgBrush";
+            borderKey = "BeatActiveBorderBrush";
+            dotKey = "CtaFgBrush";
+            fgKey = "CtaFgBrush";
+            text = _manager.ScreenService.IsCapturing ? L("Захват экрана", "Screen capture") : L("Экран на паузе", "Screen paused");
+        }
+        else if (cfg.ControlMode == ControlMode.ScreenMusicSync)
+        {
+            bool beatHit = snapshot.Audio.BeatPulse > 0.35f;
+            bgKey = "BeatActiveBgBrush";
+            borderKey = "BeatActiveBorderBrush";
+            dotKey = "CtaFgBrush";
+            fgKey = "CtaFgBrush";
+            text = beatHit ? L("Экран + звук · удар", "Screen + Audio · beat") : L("Экран + звук", "Screen + Audio");
+            pulseLogo = beatHit;
+        }
+        else if (cfg.ControlMode == ControlMode.DdpNetwork)
+        {
+            bool activeDdp = snapshot.Ddp.IsActive;
+            bgKey = activeDdp ? "BeatActiveBgBrush" : "BadgeBgBrush";
+            borderKey = activeDdp ? "BeatActiveBorderBrush" : "BorderSubtleBrush";
+            dotKey = activeDdp ? "CtaFgBrush" : "WarningBrush";
+            fgKey = activeDdp ? "CtaFgBrush" : "TextSecondaryBrush";
+            text = activeDdp ? $"DDP · {_manager.DdpService.IncomingFps} fps" : L("Ждём DDP", "Waiting for DDP");
+        }
+        else if (snapshot.Audio.BeatPulse > 0.35f)
+        {
+            bgKey = "BeatActiveBgBrush";
+            borderKey = "BeatActiveBorderBrush";
+            dotKey = "CtaFgBrush";
+            fgKey = "CtaFgBrush";
+            text = L("Удар", "Beat");
+            pulseLogo = true;
+        }
+        else
+        {
+            text = snapshot.Audio.IsActiveAudio ? L("Слушаем музыку", "Listening") : L("Ждём звук", "Waiting for audio");
+        }
+
+        if (pulseLogo)
+            PulseLogoOnBeat();
+
+        string sig = visible ? $"1|{bgKey}|{borderKey}|{dotKey}|{fgKey}|{text}" : "0";
+        if (string.Equals(sig, _lastBeatUiSignature, StringComparison.Ordinal))
+            return;
+        _lastBeatUiSignature = sig;
+
+        if (!visible)
+        {
+            BeatIndicatorPill.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        BeatIndicatorPill.Visibility = Visibility.Visible;
+        BeatIndicatorPill.Background = (Brush)FindResource(bgKey);
+        BeatIndicatorPill.BorderBrush = (Brush)FindResource(borderKey);
+        BeatDot.Fill = (Brush)FindResource(dotKey);
+        BeatText.Text = text;
+        BeatText.Foreground = (Brush)FindResource(fgKey);
     }
 
     private void UpdateCompactLightPreviewBar(NetworkFrameSnapshot snapshot)
@@ -2852,20 +2932,61 @@ public partial class MainWindow : Window
         }
 
         var mc = snapshot.MasterPreviewColor;
-        Color masterCol = Color.FromRgb(mc.R, mc.G, mc.B);
 
+        // Compute deterministic hash of rendered stops + master color so static/unchanged frames skip brush & DropShadowEffect redraws
+        long hash = (mc.R << 16) | (mc.G << 8) | mc.B;
         if (segs != null && segs.Length >= 4)
         {
-            var grad = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
             const int stops = 6;
             for (int i = 0; i < stops; i++)
             {
                 int idx = (int)Math.Round(i * (segs.Length - 1) / (double)(stops - 1));
                 var c = segs[Math.Clamp(idx, 0, segs.Length - 1)];
-                grad.GradientStops.Add(new GradientStop(Color.FromRgb(c.R, c.G, c.B), i / (double)(stops - 1)));
+                hash = unchecked(hash * 397L ^ ((c.R << 16) | (c.G << 8) | c.B));
             }
-            grad.Freeze();
-            CompactLightPreviewBar.Background = grad;
+        }
+
+        if (_hasCompactPreviewHash && hash == _lastCompactPreviewHash)
+            return;
+
+        _hasCompactPreviewHash = true;
+        _lastCompactPreviewHash = hash;
+
+        Color masterCol = Color.FromRgb(mc.R, mc.G, mc.B);
+
+        if (segs != null && segs.Length >= 4)
+        {
+            bool allSame = true;
+            var firstC = segs[0];
+            const int stops = 6;
+            for (int i = 1; i < stops; i++)
+            {
+                int idx = (int)Math.Round(i * (segs.Length - 1) / (double)(stops - 1));
+                if (segs[Math.Clamp(idx, 0, segs.Length - 1)] != firstC)
+                {
+                    allSame = false;
+                    break;
+                }
+            }
+
+            if (allSame)
+            {
+                var solid = new SolidColorBrush(Color.FromRgb(firstC.R, firstC.G, firstC.B));
+                solid.Freeze();
+                CompactLightPreviewBar.Background = solid;
+            }
+            else
+            {
+                var grad = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
+                for (int i = 0; i < stops; i++)
+                {
+                    int idx = (int)Math.Round(i * (segs.Length - 1) / (double)(stops - 1));
+                    var c = segs[Math.Clamp(idx, 0, segs.Length - 1)];
+                    grad.GradientStops.Add(new GradientStop(Color.FromRgb(c.R, c.G, c.B), i / (double)(stops - 1)));
+                }
+                grad.Freeze();
+                CompactLightPreviewBar.Background = grad;
+            }
         }
         else
         {
@@ -2888,6 +3009,7 @@ public partial class MainWindow : Window
 
         if (_audioService.IsCapturing && audio.IsActiveAudio && audio.Spectrum32.Length >= 24)
         {
+            _eqBarsWereIdle = false;
             float b1 = Math.Clamp((audio.Spectrum32[1] + audio.Spectrum32[2] + audio.Spectrum32[3]) / 3f, 0f, 1f);
             float b2 = Math.Clamp((audio.Spectrum32[9] + audio.Spectrum32[11] + audio.Spectrum32[13]) / 3f, 0f, 1f);
             float b3 = Math.Clamp((audio.Spectrum32[19] + audio.Spectrum32[21] + audio.Spectrum32[23]) / 3f, 0f, 1f);
@@ -2896,19 +3018,29 @@ public partial class MainWindow : Window
             AudioEqBar2.Height = 3.0 + Math.Max(b2, audio.BeatPulse * 0.8f) * 8.0;
             AudioEqBar3.Height = 3.0 + b3 * 8.0;
 
-            var activeBrush = (Brush)FindResource("SuccessBrush");
-            AudioEqBar1.Background = activeBrush;
-            AudioEqBar2.Background = activeBrush;
-            AudioEqBar3.Background = activeBrush;
-            AudioEqIndicator.Opacity = 1.0;
+            if (!string.Equals(_lastEqBrushKey, "SuccessBrush", StringComparison.Ordinal))
+            {
+                _lastEqBrushKey = "SuccessBrush";
+                var activeBrush = (Brush)FindResource("SuccessBrush");
+                AudioEqBar1.Background = activeBrush;
+                AudioEqBar2.Background = activeBrush;
+                AudioEqBar3.Background = activeBrush;
+                AudioEqIndicator.Opacity = 1.0;
+            }
         }
         else
         {
+            string idleKey = _audioService.IsWaitingForApp ? "WarningBrush" : "TextSecondaryBrush";
+            if (_eqBarsWereIdle && string.Equals(_lastEqBrushKey, idleKey, StringComparison.Ordinal))
+                return;
+
+            _eqBarsWereIdle = true;
+            _lastEqBrushKey = idleKey;
             AudioEqBar1.Height = 3.0;
             AudioEqBar2.Height = 3.0;
             AudioEqBar3.Height = 3.0;
 
-            var idleBrush = (Brush)FindResource(_audioService.IsWaitingForApp ? "WarningBrush" : "TextSecondaryBrush");
+            var idleBrush = (Brush)FindResource(idleKey);
             AudioEqBar1.Background = idleBrush;
             AudioEqBar2.Background = idleBrush;
             AudioEqBar3.Background = idleBrush;
@@ -2979,6 +3111,7 @@ public partial class MainWindow : Window
         UpdateAudioStatusBadges();
         UpdateScreenStatusBadges();
         UpdateDdpStatusUi();
+        ResetLiveMonitorRenderCache();
     }
 
     // --- Bluetooth Scanner ---

@@ -39,6 +39,7 @@ public sealed class StripNetworkManager : IDisposable
     private Task? _loopTask;
     private Task? _reconnectTask;
     private double _lastTickSeconds;
+    private double _lastInteractiveChangeSeconds;
     private volatile bool _isResettingBluetooth;
     private bool _disposed;
     private readonly ConcurrentDictionary<string, byte> _manuallyDisconnectedIds = new();
@@ -110,17 +111,14 @@ public sealed class StripNetworkManager : IDisposable
     {
         if (_loopTask != null) return;
 
-        EnsureAudioStartedIfNeeded();
-        if (Config.ControlMode is ControlMode.ScreenSync or ControlMode.ScreenMusicSync)
-        {
-            _screenService.Start();
-        }
+        SyncCaptureServicesWithMode();
         if (Config.ControlMode == ControlMode.DdpNetwork && Config.DdpSettings.AutoStartWithMode)
         {
             _ddpService.Start(Config.DdpSettings.Port);
         }
 
         _lastTickSeconds = _clock.Elapsed.TotalSeconds;
+        _lastInteractiveChangeSeconds = _lastTickSeconds;
         _loopCts = new CancellationTokenSource();
         _loopTask = Task.Run(() => RunEngineLoopAsync(_loopCts.Token));
         _reconnectTask = Task.Run(() => RunReconnectWatchdogAsync(_loopCts.Token));
@@ -146,6 +144,7 @@ public sealed class StripNetworkManager : IDisposable
         if (resetSmoothing)
             _lightEngine.ResetSmoothing();
 
+        _lastInteractiveChangeSeconds = _clock.Elapsed.TotalSeconds;
         Interlocked.Exchange(ref _forceNextFrameFlag, 1);
         if (_wakeSignal.CurrentCount == 0)
         {
@@ -248,6 +247,7 @@ public sealed class StripNetworkManager : IDisposable
             _hardwareEffects.ClearAll();
             _bleOutputProcessor.Reset();
         }
+        SyncCaptureServicesWithMode();
         SaveConfig();
 
         var targets = GetSyncTargetStrips().Where(s => !s.IsVirtual).ToList();
@@ -389,11 +389,44 @@ public sealed class StripNetworkManager : IDisposable
 
     public void EnsureAudioStartedIfNeeded()
     {
-        bool needAudio = Config.ControlMode is ControlMode.MusicSync or ControlMode.ScreenMusicSync ||
-                         (Config.ControlMode == ControlMode.Strobe && Config.StrobeMode.IsMusicStrobe());
-        if (needAudio && !_audioService.IsCapturing && !_audioService.IsWaitingForApp)
+        SyncCaptureServicesWithMode();
+    }
+
+    private void SyncCaptureServicesWithMode()
+    {
+        bool masterPower;
+        ControlMode mode;
+        StrobeMode strobeMode;
+        lock (_configLock)
         {
-            _ = _audioService.StartFromSettingsAsync(Config.AudioSettings);
+            masterPower = Config.MasterPower;
+            mode = Config.ControlMode;
+            strobeMode = Config.StrobeMode;
+        }
+
+        bool needAudio = masterPower &&
+                         (mode is ControlMode.MusicSync or ControlMode.ScreenMusicSync ||
+                          (mode == ControlMode.Strobe && strobeMode.IsMusicStrobe()));
+
+        if (needAudio)
+        {
+            if (!_audioService.IsCapturing && !_audioService.IsWaitingForApp)
+                _ = _audioService.StartFromSettingsAsync(Config.AudioSettings);
+        }
+        else if (_audioService.IsCapturing || _audioService.IsWaitingForApp)
+        {
+            _ = _audioService.StopAsync();
+        }
+
+        bool needScreen = masterPower && mode is ControlMode.ScreenSync or ControlMode.ScreenMusicSync;
+        if (needScreen)
+        {
+            if (!_screenService.IsCapturing)
+                _screenService.Start();
+        }
+        else if (_screenService.IsCapturing)
+        {
+            _screenService.Stop();
         }
     }
 
@@ -404,11 +437,7 @@ public sealed class StripNetworkManager : IDisposable
             Config.ControlMode = mode;
         }
 
-        EnsureAudioStartedIfNeeded();
-        if (mode is ControlMode.ScreenSync or ControlMode.ScreenMusicSync && !_screenService.IsCapturing)
-        {
-            _screenService.Start();
-        }
+        SyncCaptureServicesWithMode();
         if (mode == ControlMode.DdpNetwork && Config.DdpSettings.AutoStartWithMode && !_ddpService.IsListening)
         {
             _ddpService.Start(Config.DdpSettings.Port);
@@ -1158,6 +1187,7 @@ public sealed class StripNetworkManager : IDisposable
         {
             bool forceBle = Interlocked.Exchange(ref _forceNextFrameFlag, 0) == 1;
 
+            int nextWaitMs = delayMs;
             try
             {
                 double now = _clock.Elapsed.TotalSeconds;
@@ -1165,6 +1195,13 @@ public sealed class StripNetworkManager : IDisposable
                 _lastTickSeconds = now;
 
                 var state = BuildStateSnapshot();
+                bool isSettledStaticOrOff = !state.NotificationOverlay.IsActive &&
+                                            (now - _lastInteractiveChangeSeconds) > 2.0 &&
+                                            (!state.MasterPower || state.ControlMode == ControlMode.StaticColor);
+                if (isSettledStaticOrOff)
+                {
+                    nextWaitMs = state.MasterPower ? 120 : 200;
+                }
                 state.EffectiveBleIntervalMs = _bleTransport.GetEffectiveNetworkIntervalMs();
                 _audioService.UpdateSettings(state.AudioSettings);
                 var rawAudio = _audioService.GetCurrentFrame();
@@ -1302,7 +1339,7 @@ public sealed class StripNetworkManager : IDisposable
 
             try
             {
-                await _wakeSignal.WaitAsync(delayMs, ct);
+                await _wakeSignal.WaitAsync(nextWaitMs, ct);
             }
             catch (OperationCanceledException)
             {

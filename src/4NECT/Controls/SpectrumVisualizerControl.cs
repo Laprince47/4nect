@@ -10,6 +10,8 @@ public sealed class SpectrumVisualizerControl : FrameworkElement
     private readonly float[] _bars = new float[AudioAnalysisFrame.BandCount];
     private readonly float[] _peaks = new float[AudioAnalysisFrame.BandCount];
     private readonly Brush[] _barBrushes = new Brush[AudioAnalysisFrame.BandCount];
+    private readonly Brush?[] _darkBeatBrushes = new Brush?[39];
+    private readonly Brush?[] _lightBeatBrushes = new Brush?[39];
     private Brush _bgBrush = null!;
     private Brush _gridBrush = null!;
     private Brush _peakBrush = null!;
@@ -58,18 +60,48 @@ public sealed class SpectrumVisualizerControl : FrameworkElement
 
     public void UpdateFrame(AudioAnalysisFrame frame)
     {
+        bool changed = false;
         for (int i = 0; i < AudioAnalysisFrame.BandCount; i++)
         {
             float v = i < frame.Spectrum32.Length ? Math.Clamp(frame.Spectrum32[i], 0f, 1f) : 0f;
-            _bars[i] = v;
-            if (v >= _peaks[i])
-                _peaks[i] = v;
-            else
-                _peaks[i] = Math.Max(0f, _peaks[i] - 0.022f);
+            if (MathF.Abs(v - _bars[i]) > 0.004f)
+            {
+                _bars[i] = v;
+                changed = true;
+            }
+
+            float nextPeak = v >= _peaks[i] ? v : Math.Max(0f, _peaks[i] - 0.022f);
+            if (MathF.Abs(nextPeak - _peaks[i]) > 0.004f)
+            {
+                _peaks[i] = nextPeak;
+                changed = true;
+            }
         }
 
-        _beatFlash = Math.Clamp(frame.BeatIntensity, 0f, 1f);
-        InvalidateVisual();
+        float nextBeat = Math.Clamp(frame.BeatIntensity, 0f, 1f);
+        if (MathF.Abs(nextBeat - _beatFlash) > 0.01f)
+        {
+            _beatFlash = nextBeat;
+            changed = true;
+        }
+
+        if (changed)
+            InvalidateVisual();
+    }
+
+    private Brush GetBeatBrush(byte alpha)
+    {
+        var table = _isLightTheme ? _lightBeatBrushes : _darkBeatBrushes;
+        var brush = table[alpha];
+        if (brush != null)
+            return brush;
+
+        var created = new SolidColorBrush(_isLightTheme
+            ? Color.FromArgb(alpha, 103, 80, 164)
+            : Color.FromArgb(alpha, 208, 188, 255));
+        created.Freeze();
+        table[alpha] = created;
+        return created;
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -84,10 +116,7 @@ public sealed class SpectrumVisualizerControl : FrameworkElement
         if (_beatFlash > 0.05f)
         {
             byte a = (byte)Math.Clamp((int)(_beatFlash * 28), 0, 38);
-            var beatBrush = new SolidColorBrush(_isLightTheme
-                ? Color.FromArgb(a, 103, 80, 164)
-                : Color.FromArgb(a, 208, 188, 255));
-            dc.DrawRoundedRectangle(beatBrush, null, rect, 12, 12);
+            dc.DrawRoundedRectangle(GetBeatBrush(a), null, rect, 12, 12);
         }
 
         // Subtle horizontal guide lines
