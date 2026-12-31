@@ -1693,6 +1693,54 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Language / Язык интерфейса Card (Always recognizable by globe icon + native labels) -->
+                        <Border Style="{DynamicResource SwissCellBorder}" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                    <Path Data="M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 M2,12 H22 M12,2 C15,5.5 15,18.5 12,22 M12,2 C9,5.5 9,18.5 12,22"
+                                          Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource AccentBlueBrush}"
+                                          StrokeThickness="1.7" Fill="Transparent"
+                                          VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Язык интерфейса" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="По умолчанию 4NECT автоматически подхватывает язык Windows. Переключение применяется мгновенно."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                                <UniformGrid Columns="3">
+                                    <RadioButton x:Name="LangSystemBtn" Style="{DynamicResource ThemePreviewCardRadio}"
+                                                 GroupName="AppLanguageGroup" IsChecked="True" Padding="12,10" Margin="0,0,6,0"
+                                                 Click="LangSystemBtn_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="Системный" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="LangSystemSubText" Text="Язык Windows" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <RadioButton x:Name="LangRuBtn" Style="{DynamicResource ThemePreviewCardRadio}"
+                                                 GroupName="AppLanguageGroup" Padding="12,10" Margin="6,0,6,0"
+                                                 Click="LangRuBtn_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="Русский" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="Russian" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <RadioButton x:Name="LangEnBtn" Style="{DynamicResource ThemePreviewCardRadio}"
+                                                 GroupName="AppLanguageGroup" Padding="12,10" Margin="6,0,0,0"
+                                                 Click="LangEnBtn_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="English" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="International" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Real Window & Interface Behavior Settings -->
                         <Border Style="{DynamicResource SwissCellBorder}" Padding="18">
                             <StackPanel>

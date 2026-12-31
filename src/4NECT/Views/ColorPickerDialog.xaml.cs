@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using FourNect.Core.Models;
+using FourNect.Services;
 
 namespace FourNect.Views;
 
@@ -23,6 +24,7 @@ public partial class ColorPickerDialog : Window
     public ColorPickerDialog(string title, RgbColor initialColor, Action<RgbColor>? onColorPreview = null)
     {
         InitializeComponent();
+        WpfUiLocalizer.Apply(this);
         DialogTitleText.Text = title.ToUpperInvariant();
         _onColorPreview = onColorPreview;
         SelectedColor = initialColor;

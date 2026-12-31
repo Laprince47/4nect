@@ -14,6 +14,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using FourNect.Automation;
 using FourNect.Controls;
+using FourNect.Core.Localization;
 using FourNect.Core.Models;
 using FourNect.Core.Protocols;
 using FourNect.Services;
@@ -83,11 +84,14 @@ public partial class MainWindow : Window
     private static readonly Uri DarkIconUri = new("pack://application:,,,/Assets/app_dark.ico", UriKind.Absolute);
     private static readonly Uri LightIconUri = new("pack://application:,,,/Assets/app_light.ico", UriKind.Absolute);
 
+    private static string L(string ru, string en) => AppLocalizer.Pick(ru, en);
+
     public MainWindow(CliCommandOptions? startupCli = null)
     {
         InitializeComponent();
 
         _manager = new StripNetworkManager(_configStore, _audioService, _bleTransport);
+        AppLocalizer.SetLanguage(_manager.Config.Language);
         _automationService = new WindowsAutomationService(_manager);
         _httpApiServer = new LocalHttpApiServer(_manager);
         _notificationService = new NotificationFlashService(_manager);
@@ -134,6 +138,7 @@ public partial class MainWindow : Window
         SyncControlsFromConfig();
         RestoreWindowAndSidebarLayout();
         ApplyTheme(_manager.Config.Theme, animate: false, saveConfig: false);
+        ApplyLanguage(_manager.Config.Language, saveConfig: false);
         RebuildInteractiveColorRows();
         RefreshNetworkUi();
         UpdateAudioStatusBadges();
@@ -437,8 +442,10 @@ public partial class MainWindow : Window
         if (StartWithWindowsHintText != null)
         {
             StartWithWindowsHintText.Text = pathNeedsUpdate
-                ? "В реестре указан другой путь к 4NECT.exe — переключите тумблер, чтобы обновить путь"
-                : "Автоматически запускает 4NECT при входе в систему без прав администратора";
+                ? L("В реестре указан другой путь к 4NECT.exe — переключите тумблер, чтобы обновить путь",
+                    "Registry points to a different executable path — toggle to update it")
+                : L("Автоматически запускает 4NECT при входе в систему без прав администратора",
+                    "Automatically starts 4NECT at Windows sign-in without administrator rights");
         }
     }
 
@@ -524,7 +531,7 @@ public partial class MainWindow : Window
 
         string btShort = _btBusy
             ? "BT…"
-            : (_btEnabled ? "BT" : (_btAvailable ? "BT выкл" : "нет BT"));
+            : (_btEnabled ? "BT" : (_btAvailable ? L("BT выкл", "BT off") : L("нет BT", "no BT")));
 
         CombinedStatusText.Text = $"{totalConnected}/{totalStrips} • {btShort}";
         BtStatusDot.Fill = _btBusy
@@ -535,7 +542,9 @@ public partial class MainWindow : Window
 
         if (CombinedStatusBadge != null)
         {
-            CombinedStatusBadge.ToolTip = $"Активных лент: {totalConnected} из {totalStrips}\nBluetooth: {_btStatusMessage}";
+            CombinedStatusBadge.ToolTip = L(
+                $"Активных лент: {totalConnected} из {totalStrips}\nBluetooth: {_btStatusMessage}",
+                $"Active strips: {totalConnected} of {totalStrips}\nBluetooth: {_btStatusMessage}");
         }
     }
 
@@ -612,7 +621,7 @@ public partial class MainWindow : Window
         if (SidebarTogglePill != null)
             SidebarTogglePill.IsChecked = !collapsed;
         if (SidebarToggleLabel != null)
-            SidebarToggleLabel.Text = "Ленты";
+            SidebarToggleLabel.Text = L("Ленты", "Strips");
         if (SettingsShowSidebarCheck != null)
         {
             bool prev = _suppressUiEvents;
@@ -960,6 +969,78 @@ public partial class MainWindow : Window
         });
     }
 
+    private void LangSystemBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents || _manager == null) return;
+        ApplyLanguage(AppLanguage.System, saveConfig: true);
+    }
+
+    private void LangRuBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents || _manager == null) return;
+        ApplyLanguage(AppLanguage.Russian, saveConfig: true);
+    }
+
+    private void LangEnBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents || _manager == null) return;
+        ApplyLanguage(AppLanguage.English, saveConfig: true);
+    }
+
+    private void ApplyLanguage(AppLanguage language, bool saveConfig)
+    {
+        AppLocalizer.SetLanguage(language);
+        if (saveConfig && _manager != null)
+        {
+            _manager.Config.Language = language;
+            _manager.SaveConfig(immediate: false);
+        }
+
+        WpfUiLocalizer.Apply(this);
+        Application.Current.Resources["PowerOnLabel"] = L("Вкл", "On");
+        Application.Current.Resources["PowerOffLabel"] = L("Выкл", "Off");
+
+        bool prev = _suppressUiEvents;
+        _suppressUiEvents = true;
+        if (LangSystemBtn != null) LangSystemBtn.IsChecked = language == AppLanguage.System;
+        if (LangRuBtn != null) LangRuBtn.IsChecked = language == AppLanguage.Russian;
+        if (LangEnBtn != null) LangEnBtn.IsChecked = language == AppLanguage.English;
+        _suppressUiEvents = prev;
+
+        if (LangSystemSubText != null)
+        {
+            string detected = AppLocalizer.GetDetectedSystemLanguageDisplayName();
+            LangSystemSubText.Text = L($"Как в Windows • {detected}", $"Follow Windows • {detected}");
+        }
+
+        if (SidebarToggleLabel != null)
+            SidebarToggleLabel.Text = L("Ленты", "Strips");
+        if (ScanBleBtnText != null && !_bleTransport.IsScanning)
+            ScanBleBtnText.Text = L("Найти ленты", "Find strips");
+        if (ResetBtBtnText != null && !_btBusy)
+            ResetBtBtnText.Text = L("Сброс BT", "Reset BT");
+        if (CopyHexBtnText != null)
+            CopyHexBtnText.Text = L("Копировать", "Copy");
+
+        _trayService.RefreshLocalization();
+        UpdateWindowsAccentPreviewDot();
+        UpdateCombinedStatusBadge();
+        SyncStartupControlsFromRegistry();
+
+        BuildIcEffectButtons();
+        BuildStrobeModeButtons();
+        BuildMusicFeelPresets();
+        BuildMusicModeButtons();
+        BuildScreenModeButtons();
+        SyncControlsFromConfig();
+        RebuildInteractiveColorRows();
+        RefreshNetworkUi();
+        RefreshDiscoveredDevicesList();
+        UpdateAudioStatusBadges();
+        UpdateScreenStatusBadges();
+        UpdateDdpStatusUi();
+    }
+
     private void UpdateWindowsAccentPreviewDot()
     {
         if (WindowsAccentPreviewDot == null) return;
@@ -967,7 +1048,9 @@ public partial class MainWindow : Window
         var brush = new SolidColorBrush(Color.FromRgb(accent.R, accent.G, accent.B));
         brush.Freeze();
         WindowsAccentPreviewDot.Background = brush;
-        WindowsAccentPreviewDot.ToolTip = $"Текущий акцентный цвет Windows: {accent.ToHex()}";
+        WindowsAccentPreviewDot.ToolTip = L(
+            $"Текущий акцентный цвет Windows: {accent.ToHex()}",
+            $"Current Windows accent color: {accent.ToHex()}");
     }
 
     private void ApplyTheme(AppTheme theme, bool animate, bool saveConfig)
@@ -1642,14 +1725,18 @@ public partial class MainWindow : Window
             var capturedMode = mode;
             bool isMusic = mode.IsMusicStrobe();
             string rawTitle = StripLeadingEmoji(mode.ToDisplayName());
-            if (isMusic && rawTitle.StartsWith("Под музыку:", StringComparison.OrdinalIgnoreCase))
+            if (isMusic)
             {
-                rawTitle = rawTitle["Под музыку:".Length..].Trim();
+                if (rawTitle.StartsWith("Под музыку:", StringComparison.OrdinalIgnoreCase))
+                    rawTitle = rawTitle["Под музыку:".Length..].Trim();
+                else if (rawTitle.StartsWith("Music:", StringComparison.OrdinalIgnoreCase))
+                    rawTitle = rawTitle["Music:".Length..].Trim();
+
                 if (rawTitle.Length > 0)
                     rawTitle = char.ToUpper(rawTitle[0]) + rawTitle[1..];
             }
 
-            string? musicBadge = isMusic ? "♫ Под музыку" : null;
+            string? musicBadge = isMusic ? L("♫ Под музыку", "♫ Music") : null;
             var btn = CreateModeCardButton(
                 rawTitle,
                 mode.ToDescription(),
@@ -1689,11 +1776,11 @@ public partial class MainWindow : Window
             var capturedPreset = preset;
             string shortDesc = preset switch
             {
-                MusicFeelPreset.CozySmooth => "Плавно, без вспышек",
-                MusicFeelPreset.BalancedPretty => "Волны и мягкий ритм",
-                MusicFeelPreset.EnergeticParty => "Бодрый бит и цвет",
-                MusicFeelPreset.BassHeavy => "От низкого баса",
-                MusicFeelPreset.SharpClub => "Чётко под удары",
+                MusicFeelPreset.CozySmooth => L("Плавно, без вспышек", "Smooth, no flashes"),
+                MusicFeelPreset.BalancedPretty => L("Волны и мягкий ритм", "Waves & gentle rhythm"),
+                MusicFeelPreset.EnergeticParty => L("Бодрый бит и цвет", "Lively beat & color"),
+                MusicFeelPreset.BassHeavy => L("От низкого баса", "Deep sub-bass only"),
+                MusicFeelPreset.SharpClub => L("Чётко под удары", "Crisp beat flashes"),
                 _ => preset.ToDescription()
             };
             var btn = CreateModeCardButton(
@@ -1862,9 +1949,12 @@ public partial class MainWindow : Window
             string symNames = string.Join(", ", symphonyStrips.Select(x => x.Strip.Name));
             var otherBasic = realStrips.Where(x => !x.Caps.SupportsSceneDiyFlow).Select(x => x.Strip.Name).ToList();
             string otherNote = otherBasic.Count > 0
-                ? $"  •  Остальные ленты ({string.Join(", ", otherBasic)}) продолжают синхронную работу сети"
+                ? L($"  •  Остальные ленты ({string.Join(", ", otherBasic)}) продолжают синхронную работу сети",
+                    $"  •  Other strips ({string.Join(", ", otherBasic)}) stay synced with PC modes")
                 : string.Empty;
-            HardwareModesHintText.Text = $"Применяется к чипу {symNames} (Symphony RGBIC • 234 эффекта){otherNote}";
+            HardwareModesHintText.Text = L(
+                $"Применяется к чипу {symNames} (Symphony RGBIC • 234 эффекта){otherNote}",
+                $"Targets chip {symNames} (Symphony RGBIC • 234 effects){otherNote}");
 
             if (SymphonyTargetsBadgeText != null)
                 SymphonyTargetsBadgeText.Text = $"{symNames} • RGBIC";
@@ -1931,12 +2021,12 @@ public partial class MainWindow : Window
             var captured = preset;
             var btn = new Button
             {
-                Content = captured.Name,
+                Content = captured.DisplayName,
                 Style = (Style)FindResource(captured.IsSceneDiyFlow ? "AccentButton" : "DarkButton"),
                 Padding = new Thickness(11, 5, 11, 5),
                 FontSize = 11.2,
                 Margin = new Thickness(0, 0, 6, 6),
-                ToolTip = captured.Description
+                ToolTip = captured.DisplayDescription
             };
             btn.Click += async (_, _) =>
             {
@@ -1975,7 +2065,7 @@ public partial class MainWindow : Window
             string capturedCat = cat;
             var chip = new ToggleButton
             {
-                Content = cat,
+                Content = MelkSymphonyProtocol.GetLocalizedCategoryName(cat),
                 Style = (Style)FindResource("SidebarGroupChipToggle"),
                 IsChecked = string.Equals(_selectedSymphonyCategory, cat, StringComparison.OrdinalIgnoreCase),
                 Margin = new Thickness(0, 0, 5, 5)
@@ -2014,7 +2104,15 @@ public partial class MainWindow : Window
             });
             row.Children.Add(new TextBlock
             {
-                Text = name,
+                Text = name switch
+                {
+                    "Киберпанк" => L("Киберпанк", "Cyberpunk"),
+                    "Закат" => L("Закат", "Sunset"),
+                    "Радуга" => L("Радуга", "Rainbow"),
+                    "Северное сияние" => L("Северное сияние", "Aurora"),
+                    "Мои цвета" => L("Мои цвета", "My Colors"),
+                    _ => name
+                },
                 VerticalAlignment = VerticalAlignment.Center
             });
 
@@ -2085,17 +2183,17 @@ public partial class MainWindow : Window
 
     private static string GetShortStripStateLabel(StripConnectionState state) => state switch
     {
-        StripConnectionState.Connected => "Подключена",
-        StripConnectionState.Connecting => "Подключение…",
-        StripConnectionState.VirtualReady => "Виртуальная",
-        StripConnectionState.Error => "Ошибка связи",
-        _ => "Отключена"
+        StripConnectionState.Connected => L("Подключена", "Connected"),
+        StripConnectionState.Connecting => L("Подключение…", "Connecting…"),
+        StripConnectionState.VirtualReady => L("Виртуальная", "Virtual"),
+        StripConnectionState.Error => L("Ошибка связи", "Connection error"),
+        _ => L("Отключена", "Disconnected")
     };
 
     private static void ApplyStripConnectButtonVisual(Button btn, bool isConnected)
     {
         btn.Tag = isConnected ? "Connected" : "Disconnected";
-        btn.ToolTip = isConnected ? "Отключить Bluetooth" : "Подключить по Bluetooth";
+        btn.ToolTip = isConnected ? L("Отключить Bluetooth", "Disconnect Bluetooth") : L("Подключить по Bluetooth", "Connect via Bluetooth");
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var icon = new System.Windows.Shapes.Path
@@ -2122,7 +2220,7 @@ public partial class MainWindow : Window
         {
             row.Children.Add(new TextBlock
             {
-                Text = "Подключить",
+                Text = L("Подключить", "Connect"),
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -2148,14 +2246,16 @@ public partial class MainWindow : Window
                 Content = $"{displayLabel} · {count}",
                 Style = (Style)FindResource("SidebarGroupChipToggle"),
                 Margin = new Thickness(0, 0, 6, 6),
-                ToolTip = canDelete ? "Клик — выбрать группу. Правый клик — удалить группу." : "Показать все ленты",
+                ToolTip = canDelete
+                    ? L("Клик — выбрать группу. Правый клик — удалить группу.", "Click to filter group. Right-click to delete.")
+                    : L("Показать все ленты", "Show all strips"),
                 IsChecked = string.Equals(_manager.Config.ActiveGroup, name, StringComparison.OrdinalIgnoreCase)
             };
             chip.Click += (_, _) => _manager.SetActiveGroup(name);
             if (canDelete && _manager.Config.Groups.Count > 1)
             {
                 var menu = new ContextMenu { Style = (Style)FindResource("M3ContextMenu") };
-                var delItem = new MenuItem { Header = $"Удалить группу «{name}»", Style = (Style)FindResource("M3MenuItem") };
+                var delItem = new MenuItem { Header = L($"Удалить группу «{name}»", $"Delete group «{name}»"), Style = (Style)FindResource("M3MenuItem") };
                 delItem.Click += (_, _) => _manager.RemoveGroup(name);
                 menu.Items.Add(delItem);
                 chip.ContextMenu = menu;
@@ -2163,16 +2263,16 @@ public partial class MainWindow : Window
             GroupsPanel.Children.Add(chip);
         }
 
-        AddChip(StripNetworkManager.AllGroupsName, "Все", canDelete: false);
+        AddChip(StripNetworkManager.AllGroupsName, L("Все", "All"), canDelete: false);
         foreach (var group in _manager.Config.Groups)
             AddChip(group, group, canDelete: true);
 
         var addBtn = new Button
         {
-            Content = "+ Группа",
+            Content = L("+ Группа", "+ Group"),
             Style = (Style)FindResource("SidebarAddGroupButton"),
             Margin = new Thickness(0, 0, 0, 6),
-            ToolTip = "Создать новую группу лент"
+            ToolTip = L("Создать новую группу лент", "Create a new strip group")
         };
         addBtn.Click += AddGroupBtn_Click;
         GroupsPanel.Children.Add(addBtn);
@@ -2628,7 +2728,7 @@ public partial class MainWindow : Window
                     BeatIndicatorPill.Background = (Brush)FindResource(beatHit ? "BeatActiveBgBrush" : "BadgeBgBrush");
                     BeatIndicatorPill.BorderBrush = (Brush)FindResource(beatHit ? "BeatActiveBorderBrush" : "BorderSubtleBrush");
                     BeatDot.Fill = (Brush)FindResource(beatHit ? "CtaFgBrush" : (snapshot.Audio.IsActiveAudio ? "WarningBrush" : "TextSecondaryBrush"));
-                    BeatText.Text = beatHit ? "Стробоскоп · удар" : (snapshot.Audio.IsActiveAudio ? "Стробоскоп под музыку" : "Ждём звук");
+                    BeatText.Text = beatHit ? L("Стробоскоп · удар", "Strobe · beat") : (snapshot.Audio.IsActiveAudio ? L("Стробоскоп под музыку", "Music strobe") : L("Ждём звук", "Waiting for audio"));
                     BeatText.Foreground = (Brush)FindResource(beatHit ? "CtaFgBrush" : "TextSecondaryBrush");
                     if (beatHit)
                         PulseLogoOnBeat();
@@ -2638,7 +2738,7 @@ public partial class MainWindow : Window
                     BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
                     BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
                     BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                    BeatText.Text = "Стробоскоп";
+                    BeatText.Text = L("Стробоскоп", "Strobe");
                     BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
                 }
             }
@@ -2648,7 +2748,7 @@ public partial class MainWindow : Window
                 BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
                 BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
                 BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = _manager.ScreenService.IsCapturing ? "Захват экрана" : "Экран на паузе";
+                BeatText.Text = _manager.ScreenService.IsCapturing ? L("Захват экрана", "Screen capture") : L("Экран на паузе", "Screen paused");
                 BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
             }
             else if (cfg.ControlMode == ControlMode.ScreenMusicSync)
@@ -2658,7 +2758,7 @@ public partial class MainWindow : Window
                 BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
                 BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
                 BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = beatHit ? "Экран + звук · удар" : "Экран + звук";
+                BeatText.Text = beatHit ? L("Экран + звук · удар", "Screen + Audio · beat") : L("Экран + звук", "Screen + Audio");
                 BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
                 if (beatHit)
                     PulseLogoOnBeat();
@@ -2670,7 +2770,7 @@ public partial class MainWindow : Window
                 BeatIndicatorPill.Background = (Brush)FindResource(activeDdp ? "BeatActiveBgBrush" : "BadgeBgBrush");
                 BeatIndicatorPill.BorderBrush = (Brush)FindResource(activeDdp ? "BeatActiveBorderBrush" : "BorderSubtleBrush");
                 BeatDot.Fill = (Brush)FindResource(activeDdp ? "CtaFgBrush" : "WarningBrush");
-                BeatText.Text = activeDdp ? $"DDP · {_manager.DdpService.IncomingFps} fps" : "Ждём DDP";
+                BeatText.Text = activeDdp ? $"DDP · {_manager.DdpService.IncomingFps} fps" : L("Ждём DDP", "Waiting for DDP");
                 BeatText.Foreground = (Brush)FindResource(activeDdp ? "CtaFgBrush" : "TextSecondaryBrush");
             }
             else if (snapshot.Audio.BeatPulse > 0.35f)
@@ -2679,7 +2779,7 @@ public partial class MainWindow : Window
                 BeatIndicatorPill.Background = (Brush)FindResource("BeatActiveBgBrush");
                 BeatIndicatorPill.BorderBrush = (Brush)FindResource("BeatActiveBorderBrush");
                 BeatDot.Fill = (Brush)FindResource("CtaFgBrush");
-                BeatText.Text = "Удар";
+                BeatText.Text = L("Удар", "Beat");
                 BeatText.Foreground = (Brush)FindResource("CtaFgBrush");
                 PulseLogoOnBeat();
             }
@@ -2689,7 +2789,7 @@ public partial class MainWindow : Window
                 BeatIndicatorPill.Background = (Brush)FindResource("BadgeBgBrush");
                 BeatIndicatorPill.BorderBrush = (Brush)FindResource("BorderSubtleBrush");
                 BeatDot.Fill = (Brush)FindResource("TextSecondaryBrush");
-                BeatText.Text = snapshot.Audio.IsActiveAudio ? "Слушаем музыку" : "Ждём звук";
+                BeatText.Text = snapshot.Audio.IsActiveAudio ? L("Слушаем музыку", "Listening") : L("Ждём звук", "Waiting for audio");
                 BeatText.Foreground = (Brush)FindResource("TextSecondaryBrush");
             }
 
@@ -2890,16 +2990,18 @@ public partial class MainWindow : Window
         if (_bleTransport.IsScanning)
         {
             _bleTransport.StopScan();
-            ScanBleBtnText.Text = "Найти ленты";
+            ScanBleBtnText.Text = L("Найти ленты", "Find strips");
             RefreshDiscoveredDevicesList();
-            ScanStatusText.Text = $"Поиск остановлен. Найдено: {_bleTransport.GetDiscoveredDevices().Count}";
+            ScanStatusText.Text = L(
+                $"Поиск остановлен. Найдено: {_bleTransport.GetDiscoveredDevices().Count}",
+                $"Scan stopped. Found: {_bleTransport.GetDiscoveredDevices().Count}");
             return;
         }
 
         ScanBleBtn.IsEnabled = false;
         try
         {
-            ScanStatusText.Text = "Запускаем поиск BLE-устройств...";
+            ScanStatusText.Text = L("Запускаем поиск BLE-устройств...", "Starting BLE scan...");
             var status = await _bleTransport.StartScanAsync();
             _btAvailable = status.IsAvailable;
             _btEnabled = status.IsEnabled;
@@ -2909,12 +3011,14 @@ public partial class MainWindow : Window
 
             if (!status.IsAvailable || !status.IsEnabled)
             {
-                ScanStatusText.Text = $"{status.Message}. Включите Bluetooth в настройках Windows.";
+                ScanStatusText.Text = L(
+                    $"{status.Message}. Включите Bluetooth в настройках Windows.",
+                    $"{status.Message}. Enable Bluetooth in Windows Settings.");
                 return;
             }
 
-            ScanBleBtnText.Text = "Остановить поиск";
-            ScanStatusText.Text = "Идёт поиск Bluetooth-лент по BLE Advertisement...";
+            ScanBleBtnText.Text = L("Остановить поиск", "Stop scan");
+            ScanStatusText.Text = L("Идёт поиск Bluetooth-лент по BLE Advertisement...", "Scanning for nearby Bluetooth LED strips...");
             RefreshDiscoveredDevicesList();
         }
         finally
@@ -2926,7 +3030,7 @@ public partial class MainWindow : Window
     private void CloseScannerBtn_Click(object sender, RoutedEventArgs e)
     {
         _bleTransport.StopScan();
-        ScanBleBtnText.Text = "Найти ленты";
+        ScanBleBtnText.Text = L("Найти ленты", "Find strips");
         BleScannerDrawer.Visibility = Visibility.Collapsed;
     }
 
@@ -2935,18 +3039,18 @@ public partial class MainWindow : Window
         ResetBtBtn.IsEnabled = false;
         ScanBleBtn.IsEnabled = false;
         if (ResetBtBtnText != null)
-            ResetBtBtnText.Text = "Сброс…";
+            ResetBtBtnText.Text = L("Сброс…", "Resetting…");
         if (BtResetStatusBanner != null)
             BtResetStatusBanner.Visibility = Visibility.Visible;
         if (BtResetStatusDot != null)
             BtResetStatusDot.Fill = (Brush)FindResource("WarningBrush");
         if (BtResetStatusText != null)
-            BtResetStatusText.Text = "Перезагружаем Bluetooth-адаптер...";
+            BtResetStatusText.Text = L("Перезагружаем Bluetooth-адаптер...", "Resetting Bluetooth adapter...");
 
         try
         {
             _btBusy = true;
-            _btStatusMessage = "Перезапуск Bluetooth-адаптера...";
+            _btStatusMessage = L("Перезапуск Bluetooth-адаптера...", "Resetting Bluetooth adapter...");
             UpdateCombinedStatusBadge();
 
             var (ok, msg) = await _manager.ResetBluetoothAndReconnectAsync(progress =>
@@ -2984,7 +3088,7 @@ public partial class MainWindow : Window
         finally
         {
             if (ResetBtBtnText != null)
-                ResetBtBtnText.Text = "Сброс BT";
+                ResetBtBtnText.Text = L("Сброс BT", "Reset BT");
             ResetBtBtn.IsEnabled = true;
             ScanBleBtn.IsEnabled = true;
         }
@@ -3242,14 +3346,14 @@ public partial class MainWindow : Window
             Clipboard.SetText(hex);
             if (CopyHexBtnText != null)
             {
-                CopyHexBtnText.Text = "Скопировано";
+                CopyHexBtnText.Text = L("Скопировано", "Copied");
                 _ = Task.Run(async () =>
                 {
                     await Task.Delay(1300);
                     _ = Dispatcher.BeginInvoke(() =>
                     {
                         if (CopyHexBtnText != null)
-                            CopyHexBtnText.Text = "Копировать";
+                            CopyHexBtnText.Text = L("Копировать", "Copy");
                     });
                 });
             }
@@ -3384,7 +3488,7 @@ public partial class MainWindow : Window
 
     private void UpdateStrobeSliderLabels()
     {
-        StrobeSpeedText.Text = $"{StrobeSpeedSlider.Value / 10.0:0.0} всп/с";
+        StrobeSpeedText.Text = $"{StrobeSpeedSlider.Value / 10.0:0.0} {L("всп/с", "fl/s")}";
         StrobeDutyText.Text = $"{(int)Math.Round(StrobeDutySlider.Value)}%";
     }
 
@@ -3442,37 +3546,37 @@ public partial class MainWindow : Window
 
         BuildSwatchRow(
             EffectPrimaryColorRow,
-            "Основной цвет",
+            L("Основной цвет", "Primary color"),
             cfg.StaticColorHex,
             c => { cfg.StaticColorHex = c.ToHex(); ApplyColorToInputs(c, true); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
         BuildSwatchRow(
             EffectSecondaryColorRow,
-            "Второй цвет",
+            L("Второй цвет", "Secondary color"),
             cfg.SecondaryColorHex,
             c => { cfg.SecondaryColorHex = c.ToHex(); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
         BuildSwatchRow(
             StrobeColor1Row,
-            "Основной цвет строба",
+            L("Основной цвет строба", "Primary strobe color"),
             cfg.StrobeColor1Hex,
             c => { cfg.StrobeColor1Hex = c.ToHex(); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
         BuildSwatchRow(
             StrobeColor2Row,
-            "Второй цвет строба",
+            L("Второй цвет строба", "Secondary strobe color"),
             cfg.StrobeColor2Hex,
             c => { cfg.StrobeColor2Hex = c.ToHex(); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
         BuildSwatchRow(
             MusicBaseColorRow,
-            "Основной цвет (бас)",
+            L("Основной цвет (бас)", "Base color (bass)"),
             cfg.AudioSettings.BaseColorHex,
             c => { cfg.AudioSettings.BaseColorHex = c.ToHex(); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
         BuildSwatchRow(
             MusicPeakColorRow,
-            "Второй цвет (акцент)",
+            L("Второй цвет (акцент)", "Accent color (peak)"),
             cfg.AudioSettings.PeakColorHex,
             c => { cfg.AudioSettings.PeakColorHex = c.ToHex(); _manager.NotifyInteractiveChange(resetSmoothing: false, saveDebounced: true); RebuildInteractiveColorRows(); });
 
@@ -3547,13 +3651,13 @@ public partial class MainWindow : Window
             }
         };
 
-        var currentDot = CreateClickableColorCircle(currentColor, isSelected: true, size: 26, tooltip: $"Текущий цвет {currentHex} — нажмите для выбора своего", openCustomPicker);
+        var currentDot = CreateClickableColorCircle(currentColor, isSelected: true, size: 26, tooltip: L($"Текущий цвет {currentHex} — нажмите для выбора своего", $"Current color {currentHex} — click to customize"), openCustomPicker);
         currentDot.Margin = new Thickness(8, 0, 6, 4);
         row.Children.Add(currentDot);
 
         var customBtn = new Button
         {
-            Content = "Свой цвет…",
+            Content = L("Свой цвет…", "Custom…"),
             Padding = new Thickness(11, 4, 11, 4),
             FontSize = 11,
             Margin = new Thickness(0, 0, 0, 4)
@@ -3569,20 +3673,22 @@ public partial class MainWindow : Window
     {
         var cfg = _manager.Config;
         string hex = c.ToHex();
-        if (label.Contains("строба", StringComparison.OrdinalIgnoreCase))
+        if (label.Contains("строба", StringComparison.OrdinalIgnoreCase) || label.Contains("strobe", StringComparison.OrdinalIgnoreCase))
         {
-            if (label.Contains("второй", StringComparison.OrdinalIgnoreCase)) cfg.StrobeColor2Hex = hex;
-            else cfg.StrobeColor1Hex = hex;
+            if (label.Contains("второй", StringComparison.OrdinalIgnoreCase) || label.Contains("secondary", StringComparison.OrdinalIgnoreCase))
+                cfg.StrobeColor2Hex = hex;
+            else
+                cfg.StrobeColor1Hex = hex;
         }
-        else if (label.Contains("бас", StringComparison.OrdinalIgnoreCase))
+        else if (label.Contains("бас", StringComparison.OrdinalIgnoreCase) || label.Contains("bass", StringComparison.OrdinalIgnoreCase))
         {
             cfg.AudioSettings.BaseColorHex = hex;
         }
-        else if (label.Contains("акцент", StringComparison.OrdinalIgnoreCase))
+        else if (label.Contains("акцент", StringComparison.OrdinalIgnoreCase) || label.Contains("accent", StringComparison.OrdinalIgnoreCase))
         {
             cfg.AudioSettings.PeakColorHex = hex;
         }
-        else if (label.Contains("второй", StringComparison.OrdinalIgnoreCase))
+        else if (label.Contains("второй", StringComparison.OrdinalIgnoreCase) || label.Contains("secondary", StringComparison.OrdinalIgnoreCase))
         {
             cfg.SecondaryColorHex = hex;
         }
@@ -3826,7 +3932,7 @@ public partial class MainWindow : Window
 
         var subText = new TextBlock
         {
-            Text = src.IsCurrentlyPlayingSound ? "Играет звук" : StripLeadingEmoji(src.Subtitle),
+            Text = src.IsCurrentlyPlayingSound ? L("Играет звук", "Playing audio") : StripLeadingEmoji(src.Subtitle),
             FontSize = 10.3,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -3849,12 +3955,12 @@ public partial class MainWindow : Window
 
     private string GetShortAudioSourceLabel()
     {
-        if (_manager == null) return "Весь ПК";
+        if (_manager == null) return L("Весь ПК", "All PC");
         var a = _manager.Config.AudioSettings;
         if (!string.Equals(a.CaptureTargetMode, "Process", StringComparison.OrdinalIgnoreCase) ||
             string.IsNullOrWhiteSpace(a.TargetProcessName))
         {
-            return "Весь ПК";
+            return L("Весь ПК", "All PC");
         }
 
         string friendly = AudioAppDiscovery.GetFriendlyNameForProcess(a.TargetProcessName);
@@ -3919,14 +4025,16 @@ public partial class MainWindow : Window
         if (AudioSourcePillText != null)
             AudioSourcePillText.Text = shortSource;
         if (AudioSourcePillBtn != null)
-            AudioSourcePillBtn.ToolTip = $"Выбрать источник звука: весь ПК или конкретное окно\nСейчас: {_audioService.StatusMessage}";
+            AudioSourcePillBtn.ToolTip = L(
+                $"Выбрать источник звука: весь ПК или конкретное окно\nСейчас: {_audioService.StatusMessage}",
+                $"Choose audio source: all PC audio or a specific app\nStatus: {_audioService.StatusMessage}");
 
         if (AudioPauseMiniIcon != null)
             AudioPauseMiniIcon.Visibility = isRunning ? Visibility.Visible : Visibility.Collapsed;
         if (AudioResumeMiniIcon != null)
             AudioResumeMiniIcon.Visibility = isRunning ? Visibility.Collapsed : Visibility.Visible;
         if (AudioPauseMiniBtn != null)
-            AudioPauseMiniBtn.ToolTip = isRunning ? "Пауза прослушивания звука" : "Продолжить прослушивание звука";
+            AudioPauseMiniBtn.ToolTip = isRunning ? L("Пауза прослушивания звука", "Pause audio capture") : L("Продолжить прослушивание звука", "Resume audio capture");
 
         if (AudioPopupPauseTitle != null)
             AudioPopupPauseTitle.Text = isRunning ? "Пауза прослушивания" : "Продолжить прослушивание";

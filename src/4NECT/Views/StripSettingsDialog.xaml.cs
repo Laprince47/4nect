@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
+using FourNect.Core.Localization;
 using FourNect.Core.Models;
 using FourNect.Core.Protocols;
 using FourNect.Services;
@@ -68,15 +69,21 @@ public partial class StripSettingsDialog : Window
     public StripSettingsDialog(LedStripConfig strip, StripNetworkManager manager)
     {
         InitializeComponent();
+        WpfUiLocalizer.Apply(this);
         _strip = strip;
         _manager = manager;
 
-        DialogTitleText.Text = $"Настройки • {strip.Name}";
-        Title = $"Настройки • {strip.Name}";
+        string settingsPrefix = AppLocalizer.Pick("Настройки", "Settings");
+        DialogTitleText.Text = $"{settingsPrefix} • {strip.Name}";
+        Title = $"{settingsPrefix} • {strip.Name}";
         NameBox.Text = strip.Name;
         MacText.Text = strip.IsVirtual
-            ? "Виртуальная лента на экране — помогает проверять цвета и эффекты без Bluetooth"
-            : $"Bluetooth-адрес: {strip.MacFormatted}  •  Протокол: {strip.EffectiveProtocol.ToShortName()}";
+            ? AppLocalizer.Pick(
+                "Виртуальная лента на экране — помогает проверять цвета и эффекты без Bluetooth",
+                "Virtual on-screen strip — great for previewing colors and effects without Bluetooth")
+            : AppLocalizer.Pick(
+                $"Bluetooth-адрес: {strip.MacFormatted}  •  Протокол: {strip.EffectiveProtocol.ToShortName()}",
+                $"Bluetooth address: {strip.MacFormatted}  •  Protocol: {strip.EffectiveProtocol.ToShortName()}");
 
         var workArea = SystemParameters.WorkArea;
         if (Height > workArea.Height - 40)
@@ -164,7 +171,9 @@ public partial class StripSettingsDialog : Window
         ExportDiagnosticsBtn.IsEnabled = !strip.IsVirtual;
 
         DiagnosticsBox.Text = strip.IsVirtual
-            ? "Это тестовый макет на экране. Когда подключите настоящую Bluetooth-ленту, здесь появится её техническая информация."
+            ? AppLocalizer.Pick(
+                "Это тестовый макет на экране. Когда подключите настоящую Bluetooth-ленту, здесь появится её техническая информация.",
+                "This is a virtual preview strip. Connect a real Bluetooth strip to view GATT diagnostics here.")
             : manager.BleTransport.GetDiagnostics(strip.Id);
 
         _isInitialized = true;
@@ -272,16 +281,19 @@ public partial class StripSettingsDialog : Window
         bool isAutoConfigured = !_strip.IsVirtual && (_driverResetApplied || (isAutoMode && !_strip.IsUserCustomized));
 
         DriverTitleText.Text = _strip.IsVirtual
-            ? $"Драйвер: {caps.DriverName}"
-            : $"Драйвер: {caps.DriverName}" + (isAutoConfigured ? " (настроен автоматически)" : "");
+            ? $"{AppLocalizer.Pick("Драйвер", "Driver")}: {caps.GetLocalizedDriverName()}"
+            : $"{AppLocalizer.Pick("Драйвер", "Driver")}: {caps.GetLocalizedDriverName()}" +
+              (isAutoConfigured ? AppLocalizer.Pick(" (настроен автоматически)", " (auto-configured)") : "");
         if (DriverRgbicBadge != null)
             DriverRgbicBadge.Visibility = caps.IsAddressableRgbic ? Visibility.Visible : Visibility.Collapsed;
         if (ResetDriverBtn != null)
             ResetDriverBtn.Visibility = _strip.IsVirtual ? Visibility.Collapsed : Visibility.Visible;
 
         MacText.Text = _strip.IsVirtual
-            ? "Виртуальная лента на экране — помогает проверять цвета и эффекты без Bluetooth"
-            : $"Bluetooth-адрес: {_strip.MacFormatted}  •  {caps.BuildCapabilitySummary()}";
+            ? AppLocalizer.Pick(
+                "Виртуальная лента на экране — помогает проверять цвета и эффекты без Bluetooth",
+                "Virtual on-screen strip — preview colors and effects without Bluetooth")
+            : $"{AppLocalizer.Pick("Bluetooth-адрес", "Bluetooth address")}: {_strip.MacFormatted}  •  {caps.BuildCapabilitySummary()}";
 
         // Strictly hide all RGBIC sections when IsAddressableRgbic == false (e.g. ELK-BLEDDM, ELK-BLEDOB)
         if (!caps.IsAddressableRgbic)
@@ -312,12 +324,16 @@ public partial class StripSettingsDialog : Window
             if (_manager.IsStripRunningHardwareEffect(_strip.Id))
             {
                 string? label = _manager.HardwareEffects.GetActiveLabel(_strip.Id);
-                DialogRgbicStatusText.Text = $"Сейчас на чипе: {label ?? "Аппаратный режим"}";
+                DialogRgbicStatusText.Text = AppLocalizer.Pick(
+                    $"Сейчас на чипе: {label ?? "Аппаратный режим"}",
+                    $"Running on chip: {label ?? "Hardware mode"}");
                 DialogRgbicStatusText.Visibility = Visibility.Visible;
             }
             else if (!isConnected)
             {
-                DialogRgbicStatusText.Text = "Подключите ленту по Bluetooth, чтобы запускать эффекты на чипе.";
+                DialogRgbicStatusText.Text = AppLocalizer.Pick(
+                    "Подключите ленту по Bluetooth, чтобы запускать эффекты на чипе.",
+                    "Connect this strip via Bluetooth to launch onboard chip effects.");
                 DialogRgbicStatusText.Visibility = Visibility.Visible;
             }
             else
@@ -356,7 +372,7 @@ public partial class StripSettingsDialog : Window
                 Margin = new Thickness(0, 0, 6, 0),
                 VerticalAlignment = VerticalAlignment.Center
             });
-            row.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = LocalizeRoadPaletteName(name), VerticalAlignment = VerticalAlignment.Center });
 
             var chip = new ToggleButton
             {
@@ -389,13 +405,13 @@ public partial class StripSettingsDialog : Window
                 var captured = preset;
                 var btn = new Button
                 {
-                    Content = captured.Name,
+                    Content = captured.DisplayName,
                     Style = (Style)FindResource("DarkButton"),
                     Padding = new Thickness(10, 5, 10, 5),
                     FontSize = 11,
                     Margin = new Thickness(0, 0, 6, 6),
                     IsEnabled = isConnected,
-                    ToolTip = captured.Description
+                    ToolTip = captured.DisplayDescription
                 };
                 btn.Click += async (_, _) =>
                 {
@@ -409,8 +425,10 @@ public partial class StripSettingsDialog : Window
                     {
                         DialogRgbicStatusText.Visibility = Visibility.Visible;
                         DialogRgbicStatusText.Text = sent > 0
-                            ? $"Запущено: {captured.Name} (#{captured.ModeIndex}) • Чтобы вернуть общую сеть, смените режим на главном экране или нажмите «Вернуть в общую сеть»."
-                            : "Лента не подключена по Bluetooth.";
+                            ? AppLocalizer.Pick(
+                                $"Запущено: {captured.DisplayName} (#{captured.ModeIndex}) • Чтобы вернуть общую сеть, смените режим на главном экране или нажмите «Вернуть в общую сеть».",
+                                $"Running: {captured.DisplayName} (#{captured.ModeIndex}) • Switch any main mode or click «Return to network sync» to rejoin.")
+                            : AppLocalizer.Pick("Лента не подключена по Bluetooth.", "Strip is not connected via Bluetooth.");
                     }
                 };
                 DialogQuickRoadButtonsPanel.Children.Add(btn);
@@ -488,8 +506,12 @@ public partial class StripSettingsDialog : Window
             {
                 DialogRgbicStatusText.Visibility = Visibility.Visible;
                 DialogRgbicStatusText.Text = sent > 0
-                    ? $"Плавная дорога «{_selectedRoadPalette}» запущена на чипе ({pkts} пакетов)."
-                    : "Не удалось отправить — проверьте Bluetooth-подключение ленты.";
+                    ? AppLocalizer.Pick(
+                        $"Плавная дорога «{LocalizeRoadPaletteName(_selectedRoadPalette)}» запущена на чипе ({pkts} пакетов).",
+                        $"Smooth road «{LocalizeRoadPaletteName(_selectedRoadPalette)}» launched on chip ({pkts} packets).")
+                    : AppLocalizer.Pick(
+                        "Не удалось отправить — проверьте Bluetooth-подключение ленты.",
+                        "Failed to send — check the strip's Bluetooth connection.");
             }
         }
         finally
@@ -499,13 +521,25 @@ public partial class StripSettingsDialog : Window
         }
     }
 
+    private static string LocalizeRoadPaletteName(string ruName) => ruName switch
+    {
+        "Киберпанк" => AppLocalizer.Pick("Киберпанк", "Cyberpunk"),
+        "Закат" => AppLocalizer.Pick("Закат", "Sunset"),
+        "Радуга" => AppLocalizer.Pick("Радуга", "Rainbow"),
+        "Северное сияние" => AppLocalizer.Pick("Северное сияние", "Aurora"),
+        "Мои цвета" => AppLocalizer.Pick("Мои цвета", "My Colors"),
+        _ => ruName
+    };
+
     private async void ReturnStripToNetworkBtn_Click(object sender, RoutedEventArgs e)
     {
         await _manager.ReturnStripToNetworkAsync(_strip.Id);
         if (DialogRgbicStatusText != null)
         {
             DialogRgbicStatusText.Visibility = Visibility.Visible;
-            DialogRgbicStatusText.Text = "Лента возвращена в общую синхронную сеть 4NECT.";
+            DialogRgbicStatusText.Text = AppLocalizer.Pick(
+                "Лента возвращена в общую синхронную сеть 4NECT.",
+                "Strip returned to synchronized 4NECT network.");
         }
     }
 
@@ -544,8 +578,8 @@ public partial class StripSettingsDialog : Window
 
         int pct = (int)Math.Round(ColorSmoothingSlider.Value);
         ColorSmoothingValueText.Text = pct == 0
-            ? "0% (мгновенно)"
-            : (pct == 100 ? "100% (шёлк)" : $"{pct}%");
+            ? AppLocalizer.Pick("0% (мгновенно)", "0% (instant)")
+            : (pct == 100 ? AppLocalizer.Pick("100% (шёлк)", "100% (silky)") : $"{pct}%");
     }
 
     private void UpdateWhiteBalanceLabels()

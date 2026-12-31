@@ -27,7 +27,8 @@
   <p>
     <img src="https://img.shields.io/badge/OS-Windows%2010%20%2F%2011-1E293B?style=flat-square" alt="Windows 10/11" />
     <img src="https://img.shields.io/badge/Stack-.NET%208%20WPF-512BD4?style=flat-square" alt=".NET 8 WPF" />
-    <img src="https://img.shields.io/badge/Тесты-125%20%2F%20125%20xUnit-16A34A?style=flat-square" alt="125 tests passing" />
+    <img src="https://img.shields.io/badge/Тесты-137%20%2F%20137%20xUnit-16A34A?style=flat-square" alt="137 tests passing" />
+    <img src="https://img.shields.io/badge/Языки-RU%20%2F%20EN-0EA5E9?style=flat-square" alt="Russian and English UI" />
     <img src="https://img.shields.io/badge/Дизайн-Material%20Design%203-A855F7?style=flat-square" alt="Material Design 3" />
   </p>
 </div>
@@ -75,6 +76,7 @@
 
 ### 🪟 Нативный интерфейс Windows 10/11 и автоматизация
 - **Material Design 3** без белой системной рамки Windows, компактная шапка в одну строку и двухколоночные «Настройки приложения».
+- **Язык интерфейса (Русский / English + Системный)**: в `Настройки → Основные` можно переключить весь интерфейс (вкладки, диалоги, режимы и меню в трее) на русский или английский язык на лету; по умолчанию язык подбирается автоматически по локали Windows (русский для `ru-*`, английский для всех остальных стран).
 - **Системная тема Windows** (`Системная` / `Тёмная` / `Светлая`) + **акцентный цвет Windows** с автоматической защитой контрастности текста и кнопок по WCAG AA.
 - **Автозапуск с Windows** без прав администратора + **тихий старт свёрнутым в трей** (`--minimized`).
 - **Глобальные горячие клавиши** (поверх полноэкранных игр), автовыключение при блокировке/сне Windows, профили подсветки под запуск `.exe`, **вспышки на уведомления Windows** (`Discord`, `Telegram`, `Steam`), **локальный HTTP API (`127.0.0.1`)**, **CLI** и **HEX-лаборатория** с экспортом кастомных JSON-протоколов.
@@ -123,7 +125,7 @@
 ## 🛠 Сборка из исходников
 
 ```powershell
-# Модульные тесты (125 тестов xUnit)
+# Модульные тесты (137 тестов xUnit)
 dotnet test tests\4NECT.Tests\4NECT.Tests.csproj -c Release -v minimal
 
 # Сборка Release
@@ -140,5 +142,5 @@ dotnet publish src\4NECT\4NECT.csproj -c Release -r win-x64 --self-contained fal
 **4NECT** is a free, open-source native **Windows 10/11 (.NET 8 WPF)** desktop app to control and synchronize Chinese **Bluetooth LE (BLE) RGB & RGBIC LED strips** — a PC replacement for **Lotus Lantern**, **Lotus Lamp X**, **HappyLighting**, **DuoCo Strip**, **BanlanX**, **Magic Home**, and **Govee**.
 
 - **Supported BLE controllers:** `ELK-BLEDOM` / `ELK-BLEDDM` / `ELK-BLEDOB`, `MELK-OA10` / `MELK-OF21` (234 Symphony IC effects + Scene DIY multi-color road flow), `Govee RGBIC` (15 live segments), `BanlanX` (`SP611E` / `SP617E`), `Triones` / `QHM` / `Dream RGBIC`, `LEDDMX`, `Magic Home BLE`, `SP110E`, `BJ_LED`, `KeepSmile`, plus custom JSON BLE protocols via the built-in **HEX Lab**.
-- **Features:** Multi-strip synchronized network, per-app WASAPI **Music Sync** (Spotify, browser, games, AGC + beat/bass detection), **Ambilight** screen sync + Zonal RGBIC + hybrid Screen+Music mode, **OpenRGB / SignalRGB UDP DDP receiver** (`:4048`), per-strip EMA smoothing & Gamma 2.2 LUT, Windows system theme & accent color, global hotkeys, Windows autostart (`--minimized` to tray), local HTTP API, and 1-click **Bluetooth HCI Reset**.
+- **Features:** Multi-strip synchronized network, full **English & Russian UI** (auto-detects OS language + live switcher in Settings), per-app WASAPI **Music Sync** (Spotify, browser, games, AGC + beat/bass detection), **Ambilight** screen sync + Zonal RGBIC + hybrid Screen+Music mode, **OpenRGB / SignalRGB UDP DDP receiver** (`:4048`), per-strip EMA smoothing & Gamma 2.2 LUT, Windows system theme & accent color, global hotkeys, Windows autostart (`--minimized` to tray), local HTTP API, and 1-click **Bluetooth HCI Reset**.
 - **Download:** [Latest `4Nect.exe` Release](https://github.com/Laprince47/4nect/releases/latest) · [Project Website](https://laprince47.github.io/4nect/)

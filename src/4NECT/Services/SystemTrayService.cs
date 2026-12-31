@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using FourNect.Core.Localization;
 
 namespace FourNect.Services;
 
@@ -43,7 +44,9 @@ public sealed class SystemTrayService : IDisposable
     private bool _hintShown;
     private bool _disposed;
     private ContextMenu? _contextMenu;
+    private MenuItem? _openMenuItem;
     private MenuItem? _powerMenuItem;
+    private MenuItem? _exitMenuItem;
 
     public event Action? OpenRequested;
     public event Action? TogglePowerRequested;
@@ -137,7 +140,24 @@ public sealed class SystemTrayService : IDisposable
         if (_disposed) return;
         _powerOn = isOn;
         if (_powerMenuItem != null)
-            _powerMenuItem.Header = isOn ? "Питание лент: Вкл" : "Питание лент: Выкл";
+            _powerMenuItem.Header = isOn
+                ? AppLocalizer.Pick("Питание лент: Вкл", "Strip power: On")
+                : AppLocalizer.Pick("Питание лент: Выкл", "Strip power: Off");
+        if (_hwndSource != null && _isAdded)
+            AddOrModifyIcon(NimModify);
+    }
+
+    public void RefreshLocalization()
+    {
+        if (_disposed) return;
+        if (_openMenuItem != null)
+            _openMenuItem.Header = AppLocalizer.Pick("Открыть 4NECT", "Open 4NECT");
+        if (_powerMenuItem != null)
+            _powerMenuItem.Header = _powerOn
+                ? AppLocalizer.Pick("Питание лент: Вкл", "Strip power: On")
+                : AppLocalizer.Pick("Питание лент: Выкл", "Strip power: Off");
+        if (_exitMenuItem != null)
+            _exitMenuItem.Header = AppLocalizer.Pick("Выход", "Exit");
         if (_hwndSource != null && _isAdded)
             AddOrModifyIcon(NimModify);
     }
@@ -149,8 +169,10 @@ public sealed class SystemTrayService : IDisposable
 
         var data = CreateBaseData();
         data.uFlags = NifInfo;
-        data.szInfoTitle = "4NECT работает в фоне";
-        data.szInfo = "Приложение свёрнуто в трей. Нажмите на иконку, чтобы открыть окно, или «Выход» для закрытия.";
+        data.szInfoTitle = AppLocalizer.Pick("4NECT работает в фоне", "4NECT is running in the background");
+        data.szInfo = AppLocalizer.Pick(
+            "Приложение свёрнуто в трей. Нажмите на иконку, чтобы открыть окно, или «Выход» для закрытия.",
+            "Minimized to system tray. Click the icon to reopen, or choose Exit to quit.");
         data.dwInfoFlags = NiifInfo | NiifNoSound;
         data.uTimeoutOrVersion = 4000;
         Shell_NotifyIconW(NimModify, ref data);
@@ -163,15 +185,18 @@ public sealed class SystemTrayService : IDisposable
 
         var openItem = new MenuItem
         {
-            Header = "Открыть 4NECT",
+            Header = AppLocalizer.Pick("Открыть 4NECT", "Open 4NECT"),
             FontWeight = FontWeights.SemiBold
         };
         openItem.SetResourceReference(FrameworkElement.StyleProperty, "M3MenuItem");
         openItem.Click += (_, _) => OpenRequested?.Invoke();
+        _openMenuItem = openItem;
 
         var powerItem = new MenuItem
         {
-            Header = _powerOn ? "Питание лент: Вкл" : "Питание лент: Выкл"
+            Header = _powerOn
+                ? AppLocalizer.Pick("Питание лент: Вкл", "Strip power: On")
+                : AppLocalizer.Pick("Питание лент: Выкл", "Strip power: Off")
         };
         powerItem.SetResourceReference(FrameworkElement.StyleProperty, "M3MenuItem");
         powerItem.Click += (_, _) => TogglePowerRequested?.Invoke();
@@ -182,10 +207,11 @@ public sealed class SystemTrayService : IDisposable
 
         var exitItem = new MenuItem
         {
-            Header = "Выход"
+            Header = AppLocalizer.Pick("Выход", "Exit")
         };
         exitItem.SetResourceReference(FrameworkElement.StyleProperty, "M3MenuItem");
         exitItem.Click += (_, _) => ExitRequested?.Invoke();
+        _exitMenuItem = exitItem;
 
         menu.Items.Add(openItem);
         menu.Items.Add(powerItem);
@@ -196,7 +222,9 @@ public sealed class SystemTrayService : IDisposable
 
     private NotifyIconData CreateBaseData()
     {
-        string tip = _powerOn ? "4NECT — Ленты включены" : "4NECT — Ленты выключены";
+        string tip = _powerOn
+            ? AppLocalizer.Pick("4NECT — Ленты включены", "4NECT — Strips On")
+            : AppLocalizer.Pick("4NECT — Ленты выключены", "4NECT — Strips Off");
         return new NotifyIconData
         {
             cbSize = (uint)Marshal.SizeOf<NotifyIconData>(),

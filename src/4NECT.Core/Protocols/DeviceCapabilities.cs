@@ -1,3 +1,4 @@
+using FourNect.Core.Localization;
 using FourNect.Core.Models;
 
 namespace FourNect.Core.Protocols;
@@ -23,21 +24,49 @@ public sealed record DeviceCapabilities(
     BleWriteMode RecommendedWriteMode,
     ColorOrder DefaultChannelOrder)
 {
+    public string GetLocalizedDriverName()
+    {
+        if (!AppLocalizer.IsEnglish)
+            return DriverName;
+
+        return ProtocolId switch
+        {
+            StripProtocol.MelkSymphony => "MELK-OA10 / Symphony RGBIC",
+            StripProtocol.ElkBledom => "ELK-BLEDOM • Basic RGB",
+            StripProtocol.ElkBledomAlt => "ELK-BLEDOM Alt (0x07) • Basic RGB",
+            StripProtocol.GoveeRgbic => "Govee RGBIC (15 zones)",
+            StripProtocol.BanlanX => "BanlanX SP611E • RGBIC",
+            StripProtocol.QhmDream => "Triones Dream • RGBIC",
+            StripProtocol.Triones => "Triones • Basic RGB",
+            StripProtocol.QhmFast => "Triones Fast • Basic RGB",
+            StripProtocol.GoveeBle => "Govee BLE • Basic RGB",
+            StripProtocol.LedDmx => "LEDDMX",
+            StripProtocol.MagicHomeZengge => "Magic Home / Zengge",
+            StripProtocol.Sp110e => "SP110E / LED Hue",
+            StripProtocol.BjLed => "BJ_LED / HiLighting",
+            StripProtocol.KeepSmile => "SP110E / KeepSmile",
+            StripProtocol.Virtual => "Virtual strip (on-screen)",
+            _ => DriverName
+        };
+    }
+
     public string BuildCapabilitySummary()
     {
         var parts = new List<string>();
         if (SupportsHardwareModes && HardwareModeCount > 0)
-            parts.Add(IsAddressableRgbic ? $"{HardwareModeCount} IC-эффектов" : $"{HardwareModeCount} режимов чипа");
+            parts.Add(IsAddressableRgbic
+                ? AppLocalizer.Pick($"{HardwareModeCount} IC-эффектов", $"{HardwareModeCount} IC effects")
+                : AppLocalizer.Pick($"{HardwareModeCount} режимов чипа", $"{HardwareModeCount} chip modes"));
         if (SupportsSceneDiyFlow)
-            parts.Add("Плавная дорога (DIY Flow)");
+            parts.Add(AppLocalizer.Pick("Плавная дорога (DIY Flow)", "Smooth Road (DIY Flow)"));
         else if (SupportsHardwareRoadFlow)
-            parts.Add("Аппаратные потоки");
+            parts.Add(AppLocalizer.Pick("Аппаратные потоки", "Hardware flows"));
         if (SupportsLiveSegments && MaxSegments > 0)
-            parts.Add($"{MaxSegments} зон в реальном времени");
+            parts.Add(AppLocalizer.Pick($"{MaxSegments} зон в реальном времени", $"{MaxSegments} live zones"));
         if (SupportsHardwareSpeed)
-            parts.Add("Аппаратная скорость");
+            parts.Add(AppLocalizer.Pick("Аппаратная скорость", "Hardware speed"));
         if (parts.Count == 0)
-            parts.Add("Базовое RGB-управление");
+            parts.Add(AppLocalizer.Pick("Базовое RGB-управление", "Basic RGB control"));
         return string.Join(" • ", parts);
     }
 }

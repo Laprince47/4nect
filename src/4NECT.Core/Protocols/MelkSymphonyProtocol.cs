@@ -1,4 +1,5 @@
 using FourNect.Core.Effects;
+using FourNect.Core.Localization;
 using FourNect.Core.Models;
 
 namespace FourNect.Core.Protocols;
@@ -10,7 +11,13 @@ public sealed record SymphonyRoadPreset(
     string Description,
     byte ModeIndex,
     bool IsSceneDiyFlow = false,
-    byte RecommendedSpeed = 60);
+    byte RecommendedSpeed = 60,
+    string? NameEn = null,
+    string? DescriptionEn = null)
+{
+    public string DisplayName => AppLocalizer.Pick(Name, NameEn ?? Name);
+    public string DisplayDescription => AppLocalizer.Pick(Description, DescriptionEn ?? Description);
+}
 
 /// <summary>
 /// Dedicated BLE protocol for MELK-OA10 / MELK-OA21 / MELK-OF21 / MELK-OC10 / MELK-OF10 / MELK-OG10
@@ -42,12 +49,26 @@ public sealed class MelkSymphonyProtocol : ILedProtocol
     /// </summary>
     public static readonly IReadOnlyList<SymphonyRoadPreset> CuratedRoadPresets = new[]
     {
-        new SymphonyRoadPreset("Плавная дорога (свои цвета)", "Непрерывное течение вашего многоцветного градиента от края к краю (DIY Flow)", 0, IsSceneDiyFlow: true, RecommendedSpeed: 55),
-        new SymphonyRoadPreset("Раскрытие шторкой", "Плавное раскрытие цвета от центра к краям ленты (Curtain #57)", 57, RecommendedSpeed: 62),
-        new SymphonyRoadPreset("Бегущая вода", "Шёлковый поток цвета вдоль всей ленты (Water #45)", 45, RecommendedSpeed: 60),
-        new SymphonyRoadPreset("Комета с мягким хвостом", "Яркая комета с плавно затухающим шлейфом (Tail #23)", 23, RecommendedSpeed: 64),
-        new SymphonyRoadPreset("Плавный поток (Flow)", "Мягкие перетекающие волны от конца к концу (Flow #143)", 143, RecommendedSpeed: 55),
-        new SymphonyRoadPreset("Наполнение от конца к концу", "Плавное пошаговое наполнение ленты светом (Stacking #226)", 226, RecommendedSpeed: 58)
+        new SymphonyRoadPreset("Плавная дорога (свои цвета)", "Непрерывное течение вашего многоцветного градиента от края к краю (DIY Flow)", 0, IsSceneDiyFlow: true, RecommendedSpeed: 55, NameEn: "Smooth Road (Custom Colors)", DescriptionEn: "Continuous edge-to-edge multi-color gradient flow directly on chip (DIY Flow)"),
+        new SymphonyRoadPreset("Раскрытие шторкой", "Плавное раскрытие цвета от центра к краям ленты (Curtain #57)", 57, RecommendedSpeed: 62, NameEn: "Curtain Open", DescriptionEn: "Smooth color curtain opening from center to edges (Curtain #57)"),
+        new SymphonyRoadPreset("Бегущая вода", "Шёлковый поток цвета вдоль всей ленты (Water #45)", 45, RecommendedSpeed: 60, NameEn: "Flowing Water", DescriptionEn: "Silky color stream flowing along the strip (Water #45)"),
+        new SymphonyRoadPreset("Комета с мягким хвостом", "Яркая комета с плавно затухающим шлейфом (Tail #23)", 23, RecommendedSpeed: 64, NameEn: "Soft-Tail Comet", DescriptionEn: "Bright comet with a smooth trailing tail (Tail #23)"),
+        new SymphonyRoadPreset("Плавный поток (Flow)", "Мягкие перетекающие волны от конца к концу (Flow #143)", 143, RecommendedSpeed: 55, NameEn: "Smooth Flow", DescriptionEn: "Soft overlapping waves flowing end to end (Flow #143)"),
+        new SymphonyRoadPreset("Наполнение от конца к концу", "Плавное пошаговое наполнение ленты светом (Stacking #226)", 226, RecommendedSpeed: 58, NameEn: "Edge-to-Edge Stacking", DescriptionEn: "Smooth progressive filling from one end to the other (Stacking #226)")
+    };
+
+    public static string GetLocalizedCategoryName(string categoryRu) => categoryRu switch
+    {
+        "Все" => AppLocalizer.Pick("Все", "All"),
+        "Авто и базовые" => AppLocalizer.Pick("Авто и базовые", "Auto & Basic"),
+        "Переходы" => AppLocalizer.Pick("Переходы", "Transitions"),
+        "Кометы и хвосты" => AppLocalizer.Pick("Кометы и хвосты", "Comets & Tails"),
+        "Бегущая вода" => AppLocalizer.Pick("Бегущая вода", "Flowing Water"),
+        "Шторки" => AppLocalizer.Pick("Шторки", "Curtains"),
+        "Бегущие" => AppLocalizer.Pick("Бегущие", "Running"),
+        "Потоки и дыхание" => AppLocalizer.Pick("Потоки и дыхание", "Flow & Breathing"),
+        "Накопление" => AppLocalizer.Pick("Накопление", "Stacking"),
+        _ => categoryRu
     };
 
     private static readonly Guid[] Services =

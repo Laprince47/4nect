@@ -162,6 +162,7 @@ public sealed class AutomationSettings
 public sealed class AppConfig
 {
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+    public AppLanguage Language { get; set; } = AppLanguage.System;
     public bool UseWindowsAccent { get; set; } = false;
     public bool StartWithWindows { get; set; } = false;
     public bool StartMinimizedToTray { get; set; } = false;
