@@ -97,6 +97,10 @@
     li { margin-bottom: 8px; }
     code { font-family: Consolas, monospace; font-size: 13px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px; color: var(--text); }
     .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .shot-figure { margin: 22px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .shot-figure a { display: block; border-bottom: 1px solid var(--border); background: #121016; }
+    .shot-figure img { display: block; width: 100%; height: auto; }
+    .shot-figure figcaption { padding: 12px 16px; font-size: 13.5px; color: var(--muted); }
     .guide-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text); }
     .guide-link:hover { border-color: var(--accent); text-decoration: none; }
     .guide-link small { display: block; color: var(--muted); margin-top: 4px; font-size: 12.5px; }
@@ -144,6 +148,13 @@
       <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect/releases/latest" target="_blank" rel="noopener" data-i18n="cta.githubReleases">Релизы на GitHub</a>
       <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener" data-i18n="cta.githubOpen">Открыть на GitHub</a>
     </div>
+
+    <figure class="shot-figure">
+      <a href="screenshots/4nect-color-network.jpg" target="_blank" rel="noopener">
+        <img src="screenshots/4nect-color-network.jpg" alt="4NECT — подключённые ленты ELK-BLEDDM и ELK-BLEDOB в единой сети на Windows" loading="lazy" width="2000" height="1057" />
+      </a>
+      <figcaption data-i18n="elk.shot.cap">Интерфейс 4NECT на Windows: две ленты ELK-BLEDDM и ELK-BLEDOB в группе «Стол», кнопка «Сброс BT» и мгновенный выбор цвета для всей сети.</figcaption>
+    </figure>
 
     <h2 data-i18n="elk.h2.steps">Пошаговое подключение ELK-BLEDOM к компьютеру</h2>
     <div class="card">

@@ -72,6 +72,12 @@
     'idx.dl.allReleases': '📦 All GitHub Releases',
     'idx.dl.source': '💻 Source Code (MIT)',
     'idx.dl.smartscreen': '🛡️ SmartScreen? Click <strong>More info → Run anyway</strong> (<a href="#faq">why?</a>)',
+    'idx.shots.h2': '4NECT Interface in Action',
+    'idx.shots.sub': 'Native Material Design 3 layout with zero clutter — click any screenshot to view it in full resolution.',
+    'idx.shots.s1.h': '🎨 Synchronized Strip Network & Color Picker',
+    'idx.shots.s1.p': 'My Strips sidebar with groups and 1-click Reset BT, live color canvas, 1-click HEX copy, warm/cool white tones, saved presets, and precise R / G / B sliders.',
+    'idx.shots.s2.h': '🎵 Per-App Music Sync & Audio Source Picker (WASAPI)',
+    'idx.shots.s2.p': 'Live FFT spectrum monitor, instant audio source selector in the header (All PC, browser, Discord, Spotify, games), 5 response feels, and 14 beat/bass-reactive modes.',
     'idx.feat.h2': 'Everything you need for room lighting from your PC',
     'idx.feat.sub': 'Built with C# (.NET 8 WPF) in Material Design 3 with Windows system theme & accent sync, near-zero idle CPU (~0%), low memory footprint, and automatic capture pause outside active modes.',
     'idx.feat.c1.h': '🌐 Synchronized Network & Auto-Drivers',
@@ -138,6 +144,7 @@
     'elk.t1.p': 'Click the settings sliders icon on your strip card → change <strong>Channel Order</strong> (typically <code>GRB</code> or <code>BRG</code>) and verify with the Red / Green / Blue test buttons.',
     'elk.t2.h': 'Strip is visible in scan results, but won\'t connect',
     'elk.t2.p': 'Click <strong>↻ Reset BT</strong> next to Find strips. 4NECT restarts the Bluetooth radio, refreshes the BLE address cache, and reconnects all strips automatically.',
+    'elk.shot.cap': '4NECT on Windows: ELK-BLEDDM and ELK-BLEDOB strips synced in one group, 1-click Reset BT, and live network-wide color picker.',
 
     // melk-oa10-pc.html
     'melk.crumb': '<a href="./">4NECT</a> → MELK-OA10 / Lotus Lamp X Driver',
@@ -180,7 +187,8 @@
     'ambi.s2': '<strong>For Govee RGBIC (15 zones):</strong> visual mapper assigning segments <code>S1–S15</code> to the Left, Top, Right, and Bottom edges of your monitor.',
     'ambi.s3': '<strong>Screen + Music hybrid:</strong> takes colors from your monitor while audio volume and bass hits dynamically modulate brightness and beat flashes.',
     'ambi.h2.ddp': 'OpenRGB & SignalRGB Bridge (UDP DDP :4048)',
-    'ambi.ddp.p': 'If you use <strong>OpenRGB Effects</strong>, <strong>SignalRGB</strong>, or <strong>LedFx</strong> for PC lighting, enable the UDP receiver on port <code>4048</code> in <code>Settings → Network (DDP)</code> and add a WLED/DDP device at <code>127.0.0.1:4048</code> — your Bluetooth strips will sync right alongside your fans and keyboard.'
+    'ambi.ddp.p': 'If you use <strong>OpenRGB Effects</strong>, <strong>SignalRGB</strong>, or <strong>LedFx</strong> for PC lighting, enable the UDP receiver on port <code>4048</code> in <code>Settings → Network (DDP)</code> and add a WLED/DDP device at <code>127.0.0.1:4048</code> — your Bluetooth strips will sync right alongside your fans and keyboard.',
+    'ambi.shot.cap': 'Music Sync tab in 4NECT: per-app audio source selector (All PC, browser, Discord, games), 5 response feels, 14 music modes, and smoothness / beat-reactivity sliders.'
   };
 
   var ruTitle = document.title;

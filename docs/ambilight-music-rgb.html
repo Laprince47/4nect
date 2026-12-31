@@ -61,6 +61,10 @@
     li { margin-bottom: 8px; }
     code { font-family: Consolas, monospace; font-size: 13px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px; color: var(--text); }
     .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .shot-figure { margin: 18px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .shot-figure a { display: block; border-bottom: 1px solid var(--border); background: #121016; }
+    .shot-figure img { display: block; width: 100%; height: auto; }
+    .shot-figure figcaption { padding: 12px 16px; font-size: 13.5px; color: var(--muted); }
     .guide-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text); }
     .guide-link:hover { border-color: var(--accent); text-decoration: none; }
     .guide-link small { display: block; color: var(--muted); margin-top: 4px; font-size: 12.5px; }
@@ -116,6 +120,13 @@
         <li data-i18n-html="ambi.m3"><strong>Режим «Под басс» (32–130 Гц) и 14 сценариев:</strong> от мягкого лампового вечера до клубного качающего баса и музыкального стробоскопа.</li>
       </ul>
     </div>
+
+    <figure class="shot-figure">
+      <a href="screenshots/4nect-music-sync.jpg" target="_blank" rel="noopener">
+        <img src="screenshots/4nect-music-sync.jpg" alt="4NECT — вкладка Светомузыка и выбор конкретного приложения в WASAPI" loading="lazy" width="2000" height="1057" />
+      </a>
+      <figcaption data-i18n="ambi.shot.cap">Вкладка «Светомузыка» в 4NECT: выбор источника звука (весь ПК, браузер, Discord, игры), 5 характеров отклика, 14 режимов и тонкая настройка плавности и чувствительности к биту.</figcaption>
+    </figure>
 
     <h2 data-i18n="ambi.h2.screen">Ambilight (подсветка в цвет экрана) и гибрид «Экран + Звук»</h2>
     <div class="card">

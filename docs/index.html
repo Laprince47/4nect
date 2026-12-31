@@ -36,6 +36,10 @@
     "downloadUrl": "https://github.com/Laprince47/4nect/releases/latest",
     "license": "https://github.com/Laprince47/4nect/blob/main/LICENSE",
     "image": "https://laprince47.github.io/4nect/logo.png",
+    "screenshot": [
+      "https://laprince47.github.io/4nect/screenshots/4nect-color-network.jpg",
+      "https://laprince47.github.io/4nect/screenshots/4nect-music-sync.jpg"
+    ],
     "description": "Нативное приложение для Windows, объединяющее Bluetooth LE RGB и RGBIC ленты (ELK-BLEDOM, MELK-OA10, Triones, HappyLighting, Lotus Lantern, Govee, BanlanX) в общую сеть с цветомузыкой, Ambilight и OpenRGB DDP.",
     "offers": {
       "@type": "Offer",
@@ -216,6 +220,34 @@
       font-size: 13.5px; color: var(--muted);
     }
     .dl-trust-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-weight: 600; }
+
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .shot-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      transform: translateY(-2px);
+    }
+    .shot-link { display: block; overflow: hidden; background: #121016; border-bottom: 1px solid var(--border); }
+    .shot-link img {
+      display: block; width: 100%; height: auto;
+      transition: transform 0.25s ease;
+    }
+    .shot-card:hover .shot-link img { transform: scale(1.015); }
+    .shot-caption { padding: 16px 18px 18px; }
+    .shot-caption h3 { font-size: 16px; margin-bottom: 5px; color: var(--text); }
+    .shot-caption p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
 
     .led-strip-bar {
       height: 6px; max-width: 680px; margin: 34px auto 0; border-radius: 999px;
@@ -414,6 +446,35 @@
             <a href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener" data-i18n="idx.dl.source">💻 Исходный код (MIT)</a>
           </div>
           <span data-i18n-html="idx.dl.smartscreen">🛡️ SmartScreen? Нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong> (<a href="#faq">почему?</a>)</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="container">
+        <h2 data-i18n="idx.shots.h2">Интерфейс 4NECT в действии</h2>
+        <p class="section-sub" data-i18n="idx.shots.sub">Нативный дизайн Material Design 3 без лишних окон и вкладок — нажмите на любой скриншот, чтобы открыть в полном разрешении.</p>
+
+        <div class="screenshots-grid">
+          <figure class="shot-card">
+            <a class="shot-link" href="screenshots/4nect-color-network.jpg" target="_blank" rel="noopener">
+              <img src="screenshots/4nect-color-network.jpg" alt="4NECT — Главный экран, выбор цвета и панель Мои ленты" loading="lazy" width="2000" height="1057" />
+            </a>
+            <figcaption class="shot-caption">
+              <h3 data-i18n="idx.shots.s1.h">🎨 Единая сеть лент и палитра цвета</h3>
+              <p data-i18n="idx.shots.s1.p">Панель «Мои ленты» с группами и кнопкой «Сброс BT», быстрый выбор цвета по палитре, HEX с копированием, тёплый/холодный белый, пресеты и точные каналы R / G / B.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <a class="shot-link" href="screenshots/4nect-music-sync.jpg" target="_blank" rel="noopener">
+              <img src="screenshots/4nect-music-sync.jpg" alt="4NECT — Цветомузыка с выбором источника звука WASAPI" loading="lazy" width="2000" height="1057" />
+            </a>
+            <figcaption class="shot-caption">
+              <h3 data-i18n="idx.shots.s2.h">🎵 Цветомузыка и выбор источника звука (WASAPI)</h3>
+              <p data-i18n="idx.shots.s2.p">Живой FFT-спектроанализатор, выбор конкретного окна прямо из шапки (весь ПК, браузер, Discord, Spotify, игры), 5 характеров отклика и 14 режимов под ритм и бас.</p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
