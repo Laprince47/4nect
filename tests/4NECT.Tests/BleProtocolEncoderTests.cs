@@ -130,7 +130,7 @@ public sealed class BleProtocolEncoderTests
     }
 
     [Fact]
-    public void DetectProtocol_And_IsLikelyLedStrip_WorkForCommonChineseStrips()
+    public void DetectProtocol_And_IsLikelyLedStrip_WorkForCommonBleStrips()
     {
         var fff0 = new[] { BleProtocolEncoder.MakeBluetoothGuid(0xFFF0) };
         var fff3 = new[] { BleProtocolEncoder.MakeBluetoothGuid(0xFFF3) };

@@ -12,11 +12,11 @@
   };
 
   var EN_DESCRIPTIONS = {
-    index: 'Free open-source Windows 10/11 app to control Chinese Bluetooth LE RGB and RGBIC LED strips (ELK-BLEDOM, MELK-OA10, Lotus Lantern, HappyLighting, Govee, BanlanX) with per-app Music Sync, Screen Ambilight & OpenRGB DDP.',
+    index: 'Free open-source Windows 10/11 app to control Bluetooth LE RGB and RGBIC LED strips (ELK-BLEDOM, MELK-OA10, Lotus Lantern, HappyLighting, Govee, BanlanX) with per-app Music Sync, Screen Ambilight & OpenRGB DDP.',
     elk: 'Step-by-step guide to connect ELK-BLEDOM, ELK-BLEDDM, ELK-BLEDOB, and LEDBLE (Lotus Lantern / DuoCo) Bluetooth RGB strips directly to Windows 10/11 with 4NECT.',
     melk: 'Dedicated MELK-OA10 / Symphony RGBIC (Lotus Lamp X) driver for Windows 10/11 in 4NECT: all 234 built-in Symphony modes, smooth edge-to-edge Scene DIY road flow, Music Sync & Ambilight.',
     happy: 'Native Windows 10/11 alternative to HappyLighting: connect Triones, QHM, BRGlight, LEDBlue, and Dream RGBIC Bluetooth LED strips directly without Android emulators.',
-    ambi: 'Turn any regular Chinese Bluetooth RGB or RGBIC strip into Spotify per-app Music Sync, Screen Ambilight, and an OpenRGB / SignalRGB UDP DDP receiver on Windows 10/11.'
+    ambi: 'Turn any regular Bluetooth RGB or RGBIC strip into Spotify per-app Music Sync, Screen Ambilight, and an OpenRGB / SignalRGB UDP DDP receiver on Windows 10/11.'
   };
 
   var EN_TEXT = {
@@ -43,7 +43,7 @@
     'footer.appSub': '<strong>4NECT</strong> v0.3.0 — Windows 10/11 (MIT License)',
 
     // index.html
-    'idx.hero.title': 'Control Chinese Bluetooth RGB & RGBIC LED Strips from Your PC',
+    'idx.hero.title': 'Control Bluetooth RGB & RGBIC LED Strips from Your PC',
     'idx.hero.lead': 'Free native app for <strong>Windows 10/11</strong> — a desktop replacement for <strong>Lotus Lantern</strong>, <strong>Lotus Lamp X</strong>, and <strong>HappyLighting</strong>. Unites multiple BLE strips into one synchronized network with per-app Music Sync (Spotify &amp; games), Screen Ambilight, and OpenRGB DDP.',
     'idx.hero.meta': 'Windows 10 / 11 (x64) • Self-contained standalone .exe (no .NET 8 needed) & lite build • ~0% idle CPU • MIT License • Bluetooth 4.0+ (BLE)',
     'idx.feat.h2': 'Everything you need for room lighting from your PC',
@@ -82,7 +82,7 @@
     'idx.guides.g4.h': '🎵 Spotify Music Sync & Ambilight',
     'idx.guides.g4.p': 'Per-app music lighting, screen-synced room lighting on regular RGB strips, and OpenRGB DDP bridge.',
     'idx.faq.h2': 'Frequently Asked Questions',
-    'idx.faq.q1': 'How do I connect a Chinese RGB strip to my Windows PC over Bluetooth?',
+    'idx.faq.q1': 'How do I connect a Bluetooth RGB strip to my Windows PC?',
     'idx.faq.a1': 'First turn Bluetooth completely OFF on your smartphone (otherwise the phone holds the controller), do not pair the strip in Windows Settings, launch the downloaded <code>4NECT</code> executable (the self-contained <code>standalone</code> build works without installing .NET 8), and click <strong>Find strips</strong>.',
     'idx.faq.q2': 'Why does Windows SmartScreen show a warning on first launch?',
     'idx.faq.a2': '4NECT is fully open-source (MIT) and release executables are built automatically by GitHub Actions directly from the public repository (with <code>SHA256SUMS.txt</code> checksums). Because the app is not EV code-signed yet, click <strong>More info → Run anyway</strong> on first run.',

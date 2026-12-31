@@ -6,7 +6,7 @@
   </picture>
   <h1>4NECT — Приложение для RGB / RGBIC Bluetooth-лент на ПК (Windows)</h1>
   <p>
-    <strong>Единая синхронная сеть для китайских BLE-лент • Цветомузыка от любого приложения • Ambilight с экрана • Авто-драйверы RGBIC • OpenRGB DDP</strong>
+    <strong>Единая синхронная сеть для BLE RGB / RGBIC-лент • Цветомузыка от любого приложения • Ambilight с экрана • Авто-драйверы RGBIC • OpenRGB DDP</strong>
   </p>
 
   <p>
@@ -146,7 +146,7 @@ dotnet publish src\4NECT\4NECT.csproj -c Release -r win-x64 --self-contained fal
 
 ## 🌍 English Summary
 
-**4NECT** is a free, open-source native **Windows 10/11 (.NET 8 WPF)** desktop app to control and synchronize Chinese **Bluetooth LE (BLE) RGB & RGBIC LED strips** — a PC replacement for **Lotus Lantern**, **Lotus Lamp X**, **HappyLighting**, **DuoCo Strip**, **BanlanX**, **Magic Home**, and **Govee**.
+**4NECT** is a free, open-source native **Windows 10/11 (.NET 8 WPF)** desktop app to control and synchronize **Bluetooth LE (BLE) RGB & RGBIC LED strips** — a PC replacement for **Lotus Lantern**, **Lotus Lamp X**, **HappyLighting**, **DuoCo Strip**, **BanlanX**, **Magic Home**, and **Govee**.
 
 - **Supported BLE controllers:** `ELK-BLEDOM` / `ELK-BLEDDM` / `ELK-BLEDOB`, `MELK-OA10` / `MELK-OF21` (234 Symphony IC effects + Scene DIY multi-color road flow), `Govee RGBIC` (15 live segments), `BanlanX` (`SP611E` / `SP617E`), `Triones` / `QHM` / `Dream RGBIC`, `LEDDMX`, `Magic Home BLE`, `SP110E`, `BJ_LED`, `KeepSmile`, plus custom JSON BLE protocols via the built-in **HEX Lab**.
 - **Features:** Multi-strip synchronized network, full **English & Russian UI** (auto-detects OS language + live switcher in Settings), per-app WASAPI **Music Sync** (Spotify, browser, games, AGC + beat/bass detection), **Ambilight** screen sync + Zonal RGBIC + hybrid Screen+Music mode, **OpenRGB / SignalRGB UDP DDP receiver** (`:4048`), per-strip EMA smoothing & Gamma 2.2 LUT, Windows system theme & accent color, global hotkeys, Windows autostart (`--minimized` to tray), local HTTP API, and 1-click **Bluetooth HCI Reset**.
