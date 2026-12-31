@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FourNect</RootNamespace>
+    <AssemblyName>4Nect</AssemblyName>
+    <AssemblyTitle>4Nect</AssemblyTitle>
+    <Product>4NECT</Product>
+    <Company>4NECT</Company>
+    <Description>4NECT — управление сетью BLE RGB/RGBIC лент, светомузыка и Ambilight</Description>
+    <Version>0.3.0</Version>
+    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <FileVersion>0.3.0.0</FileVersion>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\app_dark.ico" />
+    <Resource Include="Assets\app_light.ico" />
+    <Resource Include="Assets\logo_mark_white.png" />
+    <Resource Include="Assets\logo_mark_black.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\4NECT.Core\4NECT.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4NECT — Приложение для RGB и RGBIC Bluetooth-лент на ПК (Windows)</title>
+  <meta name="description" content="Бесплатное приложение 4NECT для управления китайскими Bluetooth RGB и RGBIC светодиодными лентами с компьютера Windows 10/11. Цветомузыка от Spotify и игр, Ambilight с экрана, ELK-BLEDOM, MELK-OA10, Lotus Lantern, HappyLighting, Govee, BanlanX, OpenRGB DDP." />
+  <meta name="keywords" content="приложение для rgb ленты на пк, управление rgb лентой windows, bluetooth светодиодная лента пк, elk-bledom windows, melk-oa10 pc, lotus lantern pc, lotus lamp x windows, happylighting на компьютер, цветомузыка rgb лента, ambilight для обычной ленты, rgbic windows app, 4nect" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://laprince47.github.io/4nect/" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+  <!-- OpenGraph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://laprince47.github.io/4nect/" />
+  <meta property="og:title" content="4NECT v0.3.0 — Приложение для RGB / RGBIC Bluetooth-лент на Windows" />
+  <meta property="og:description" content="Объединяет китайские BLE-ленты (ELK-BLEDOM, MELK-OA10, Lotus Lantern, HappyLighting, Govee, BanlanX) в одну синхронную сеть на ПК: цветомузыка от Spotify, Ambilight, 234 Symphony-эффекта и OpenRGB DDP." />
+  <meta property="og:image" content="https://laprince47.github.io/4nect/logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="4NECT — Windows PC App for Bluetooth RGB / RGBIC LED Strips" />
+  <meta name="twitter:description" content="Control ELK-BLEDOM, MELK-OA10, Lotus Lantern, HappyLighting, Govee RGBIC & BanlanX LED strips on Windows with Music Sync, Ambilight & OpenRGB DDP." />
+
+  <!-- Structured Data for Google Rich Snippets -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "4NECT",
+    "alternateName": ["4Nect", "4NECT RGB Controller"],
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "0.3.0",
+    "url": "https://laprince47.github.io/4nect/",
+    "downloadUrl": "https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe",
+    "image": "https://laprince47.github.io/4nect/logo.png",
+    "description": "Нативное приложение для Windows, объединяющее Bluetooth LE RGB и RGBIC ленты (ELK-BLEDOM, MELK-OA10, Triones, HappyLighting, Lotus Lantern, Govee, BanlanX) в общую сеть с цветомузыкой, Ambilight и OpenRGB DDP.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "RUB"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #141218;
+      --surface: #1D1B22;
+      --surface-hi: #27242F;
+      --border: #3B3646;
+      --text: #ECE6F2;
+      --muted: #B8B0C4;
+      --accent: #D0BCFF;
+      --accent-fg: #2A1459;
+      --accent-soft: rgba(208, 188, 255, 0.12);
+      --green: #8FD98C;
+      --cyan: #67E8F9;
+      --pink: #F472B6;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #FEF7FF;
+        --surface: #F3EDF7;
+        --surface-hi: #EAE2F2;
+        --border: #D2C9DD;
+        --text: #1D1B20;
+        --muted: #524C5C;
+        --accent: #6750A4;
+        --accent-fg: #FFFFFF;
+        --accent-soft: rgba(103, 80, 164, 0.11);
+        --green: #2E7D32;
+        --cyan: #0284C7;
+        --pink: #DB2777;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 18px; color: var(--text); }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--surface-hi); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand-icon img { width: 20px; height: 20px; display: block; }
+    .logo-light { display: none !important; }
+    @media (prefers-color-scheme: light) {
+      .logo-dark { display: none !important; }
+      .logo-light { display: block !important; }
+    }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 68px 0 46px;
+      text-align: center;
+      background:
+        radial-gradient(640px 280px at 22% 10%, rgba(124, 58, 237, 0.22), transparent 65%),
+        radial-gradient(560px 260px at 78% 15%, rgba(6, 182, 212, 0.16), transparent 65%);
+    }
+    .hero-logo-wrap {
+      width: 84px; height: 84px; border-radius: 22px; margin: 0 auto 20px;
+      background: var(--surface-hi); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 14px 36px rgba(124, 58, 237, 0.24);
+    }
+    .hero-logo-wrap img { width: 48px; height: 48px; display: block; }
+    .hero h1 {
+      font-size: clamp(28px, 4.6vw, 46px);
+      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px;
+    }
+    .hero p.lead {
+      max-width: 740px; margin: 0 auto 28px; font-size: 17px; color: var(--muted);
+    }
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 13px 24px; border-radius: 999px; font-weight: 650; font-size: 15px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; opacity: 0.94; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-secondary { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .meta-note { font-size: 13px; color: var(--muted); }
+
+    .led-strip-bar {
+      height: 6px; max-width: 680px; margin: 34px auto 0; border-radius: 999px;
+      background: linear-gradient(90deg, #ff2e63, #ff9f1c, #22c55e, #06b6d4, #8b5cf6, #ec4899, #ff2e63);
+      background-size: 200% 100%;
+      animation: rgbFlow 7s linear infinite;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+    }
+    @keyframes rgbFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+    section { padding: 42px 0; }
+    h2 { font-size: clamp(22px, 3vw, 30px); margin-bottom: 10px; letter-spacing: -0.015em; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; max-width: 720px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 16.5px; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill {
+      font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: var(--surface-hi); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill.rgbic {
+      background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent);
+    }
+
+    table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden; font-size: 14px;
+    }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-hi); font-weight: 650; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 12.5px; background: var(--surface-hi); padding: 2px 6px; border-radius: 6px;
+    }
+
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 10px;
+    }
+    .faq-item h3 { font-size: 15.5px; margin-bottom: 6px; }
+    .faq-item p { font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px; margin-top: 24px;
+      font-size: 13.5px; color: var(--muted);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-icon">
+          <img class="logo-dark" src="logo-white.png" alt="4NECT" />
+          <img class="logo-light" src="logo-black.png" alt="4NECT" />
+        </span>
+        <span>4NECT</span>
+        <span class="badge">v0.3.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#controllers">Ленты и чипы</a>
+        <a href="#faq">Частые вопросы</a>
+        <a href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://t.me/fournect" target="_blank" rel="noopener">Telegram</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-logo-wrap">
+          <img class="logo-dark" src="logo-white.png" alt="Логотип 4NECT" />
+          <img class="logo-light" src="logo-black.png" alt="Логотип 4NECT" />
+        </div>
+        <h1>Управление китайскими Bluetooth RGB и RGBIC лентами с ПК</h1>
+        <p class="lead">
+          Бесплатное нативное приложение для <strong>Windows 10/11</strong> — замена <strong>Lotus Lantern</strong>,
+          <strong>Lotus Lamp X</strong> и <strong>HappyLighting</strong> на компьютере. Объединяет несколько лент в одну синхронную сеть с цветомузыкой от Spotify и игр, Ambilight и поддержкой OpenRGB.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">
+            ⬇ Скачать 4Nect.exe (v0.3.0)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">
+            Исходный код на GitHub
+          </a>
+          <a class="btn btn-secondary" href="https://t.me/fournect" target="_blank" rel="noopener">
+            Telegram-канал
+          </a>
+        </div>
+        <p class="meta-note">Windows 10 / 11 (x64) • Без установки и прав администратора • Требуется .NET 8 Desktop Runtime и Bluetooth 4.0+ (BLE)</p>
+        <div class="led-strip-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Всё, что нужно для подсветки комнаты с компьютера</h2>
+        <p class="section-sub">Написано на C# (.NET 8 WPF) в стиле Material Design 3 с системной темой, акцентным цветом Windows и минимальной нагрузкой на процессор.</p>
+
+        <div class="grid">
+          <article class="card">
+            <h3>🌐 Синхронная сеть и авто-драйверы</h3>
+            <p>Подключайте 2–3 и более Bluetooth-лент разных контроллеров одновременно. Система <code>DeviceCapabilities</code> сама подбирает протокол, плавность EMA и гамму Gamma 2.2.</p>
+          </article>
+          <article class="card">
+            <h3>🎵 Цветомузыка от конкретного приложения</h3>
+            <p>Захват звука через WASAPI только со Spotify, браузера, игры или всего ПК. 2048-pt FFT с адаптивным Auto-Gain (AGC), оценкой BPM и режимом «Под басс» (32–130 Гц).</p>
+          </article>
+          <article class="card">
+            <h3>🖥️ Экран (Ambilight) + Экран и Звук</h3>
+            <p>Подсветка комнаты в цвета монитора (весь экран или зональный RGBIC на 15 сегментов) и гибридный режим с модуляцией яркости и вспышками под бит музыки.</p>
+          </article>
+          <article class="card">
+            <h3>🌈 MELK-OA10 Symphony и «дорога» RGBIC</h3>
+            <p>Все 234 встроенных Symphony-эффекта, аппаратная скорость/яркость и суперплавная многоцветная «дорога от края к краю» на чипе (Scene DIY Flow).</p>
+          </article>
+          <article class="card">
+            <h3>⚡ 19 переливов, стробоскоп и OpenRGB DDP</h3>
+            <p>Плавный Crossfade 350 мс между режимами, 10 режимов стробоскопа (включая музыкальные) и UDP-приёмник DDP (:4048) для синхронизации с OpenRGB и SignalRGB.</p>
+          </article>
+          <article class="card">
+            <h3>🪟 Интеграция с Windows и сброс BT</h3>
+            <p>Автозапуск свёрнутым в трей (<code>--minimized</code>), системная тема и акцент Windows, глобальные хоткеи поверх игр, вспышки на Discord/Telegram и кнопка <strong>«Сброс BT»</strong> при зависании адаптера.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="controllers">
+      <div class="container">
+        <h2>Поддерживаемые Bluetooth RGB / RGBIC контроллеры</h2>
+        <p class="section-sub">Работает с большинством недорогих Bluetooth-лент с Ozon, Wildberries и AliExpress, плюс позволяет добавить свой контроллер в HEX-лаборатории через JSON.</p>
+
+        <div class="pill-row" style="margin-bottom: 18px;">
+          <span class="pill rgbic">MELK-OA10 / Lotus Lamp X (RGBIC)</span>
+          <span class="pill rgbic">Govee RGBIC (15 зон)</span>
+          <span class="pill rgbic">BanlanX SP611E / SP617E</span>
+          <span class="pill rgbic">Triones Dream RGBIC</span>
+          <span class="pill">ELK-BLEDOM / ELK-BLEDDM / ELK-BLEDOB</span>
+          <span class="pill">Lotus Lantern / DuoCo</span>
+          <span class="pill">Triones / HappyLighting / QHM</span>
+          <span class="pill">LEDDMX-00 / 03</span>
+          <span class="pill">Magic Home / Zengge</span>
+          <span class="pill">SP110E / BJ_LED / KeepSmile</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Контроллер / Драйвер</th>
+              <th>Мобильные аналоги</th>
+              <th>Возможности в 4NECT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MELK-OA10 / OA21 / OF21</strong></td>
+              <td>Lotus Lamp X</td>
+              <td>RGBIC: 234 эффекта Symphony, Scene DIY «дорога», скорость, гамма</td>
+            </tr>
+            <tr>
+              <td><strong>ELK-BLEDOM / BLEDDM / BLEDOB</strong></td>
+              <td>Lotus Lantern, DuoCo Strip</td>
+              <td>Синхронный RGB, 19 режимов чипа, плавность EMA и Gamma 2.2</td>
+            </tr>
+            <tr>
+              <td><strong>Govee H618F / H617A / H6127</strong></td>
+              <td>Govee Home</td>
+              <td>RGBIC: 15 живых зон для Ambilight и OpenRGB DDP</td>
+            </tr>
+            <tr>
+              <td><strong>BanlanX SP611E / SP617E</strong></td>
+              <td>BanlanX</td>
+              <td>RGBIC: 18 режимов (включая муз. чипа), длина и скорость</td>
+            </tr>
+            <tr>
+              <td><strong>Triones / QHM / Dream</strong></td>
+              <td>HappyLighting</td>
+              <td>RGB и Dream RGBIC (210 режимов), авто-разблокировка PIN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <h2>Частые вопросы</h2>
+        <div class="faq-item">
+          <h3>Как подключить китайскую RGB-ленту к компьютеру по Bluetooth?</h3>
+          <p>Сначала полностью выключите Bluetooth на смартфоне (иначе телефон удерживает контроллер), не спаривайте ленту в стандартных настройках Windows, запустите <code>4Nect.exe</code> и нажмите «Найти ленты».</p>
+        </div>
+        <div class="faq-item">
+          <h3>Ленты видны в списке, но не подключаются — что делать?</h3>
+          <p>Нажмите кнопку <strong>«Сброс BT»</strong> рядом с кнопкой поиска: 4NECT перезагрузит Bluetooth-адаптер Windows (HCI Reset), обновит кэш BLE-адресов и заново подключит все ленты.</p>
+        </div>
+        <div class="faq-item">
+          <h3>English overview — What is 4NECT?</h3>
+          <p>4NECT is a free open-source Windows 10/11 desktop app for controlling Chinese Bluetooth LE (BLE) RGB and RGBIC LED strips (ELK-BLEDOM, MELK-OA10, Lotus Lantern, Lotus Lamp X, HappyLighting, Triones, Govee RGBIC, BanlanX, LEDDMX, Magic Home) with per-app WASAPI Music Sync, Screen Ambilight, OpenRGB/SignalRGB DDP bridge, and zero cloud requirements.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="container">
+    <footer>
+      <span><strong>4NECT</strong> v0.3.0 — Открытое приложение для Windows (.NET 8 WPF)</span>
+      <span>
+        <a href="https://github.com/Laprince47/4nect/releases/latest">Скачать релиз</a> ·
+        <a href="https://github.com/Laprince47/4nect">GitHub</a> ·
+        <a href="https://t.me/fournect">Telegram @fournect</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>

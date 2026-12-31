@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://laprince47.github.io/4nect/sitemap.xml

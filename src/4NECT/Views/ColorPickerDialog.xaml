@@ -1,0 +1,84 @@
+<Window x:Class="FourNect.Views.ColorPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FourNect.Controls"
+        Title="4NECT — Выбор цвета"
+        Icon="pack://application:,,,/Assets/app_dark.ico"
+        Width="490" Height="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BgWindowBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <Border x:Name="PreviewCircle" Width="38" Height="38" CornerRadius="19"
+                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1.5"
+                    Background="#7C3AED" DockPanel.Dock="Right" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="DialogTitleText" Text="ВЫБОР ЦВЕТА" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Нажмите на кружок ниже или выберите любой оттенок на палитре"
+                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel Grid.Row="1">
+            <controls:ColorCanvasPicker x:Name="PickerCanvas" Height="235" Margin="0,0,0,14" />
+
+            <TextBlock Text="БЫСТРЫЕ КРУЖКИ (14)" FontSize="10.5" FontWeight="Bold"
+                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7" />
+            <WrapPanel x:Name="QuickCirclesPanel" Margin="0,0,0,14" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="КОД ЦВЕТА (HEX)" FontSize="10.5" FontWeight="Bold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                    <TextBox x:Name="HexBox" Style="{DynamicResource DarkTextBox}" Text="#7C3AED"
+                             FontFamily="Consolas" FontSize="13.5" VerticalContentAlignment="Center"
+                             TextChanged="HexBox_TextChanged" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <DockPanel>
+                        <TextBlock Text="R" FontSize="11" FontWeight="Bold" Foreground="#EF4444" />
+                        <TextBlock x:Name="RedText" Text="124" FontSize="11" DockPanel.Dock="Right" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <Slider x:Name="RedSlider" Style="{DynamicResource DarkSlider}" Minimum="0" Maximum="255"
+                            ValueChanged="RgbSlider_ValueChanged" Margin="0,0,0,4" />
+
+                    <DockPanel>
+                        <TextBlock Text="G" FontSize="11" FontWeight="Bold" Foreground="#22C55E" />
+                        <TextBlock x:Name="GreenText" Text="58" FontSize="11" DockPanel.Dock="Right" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <Slider x:Name="GreenSlider" Style="{DynamicResource DarkSlider}" Minimum="0" Maximum="255"
+                            ValueChanged="RgbSlider_ValueChanged" Margin="0,0,0,4" />
+
+                    <DockPanel>
+                        <TextBlock Text="B" FontSize="11" FontWeight="Bold" Foreground="#3B82F6" />
+                        <TextBlock x:Name="BlueText" Text="237" FontSize="11" DockPanel.Dock="Right" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <Slider x:Name="BlueSlider" Style="{DynamicResource DarkSlider}" Minimum="0" Maximum="255"
+                            ValueChanged="RgbSlider_ValueChanged" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="отмена" Style="{DynamicResource DarkButton}" Margin="0,0,8,0" Padding="18,8"
+                    Click="CancelBtn_Click" />
+            <Button Content="выбрать" Style="{DynamicResource AccentButton}" Padding="24,8"
+                    Click="OkBtn_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
