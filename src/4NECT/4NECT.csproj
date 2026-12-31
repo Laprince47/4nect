@@ -8,10 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>FourNect</RootNamespace>
     <AssemblyName>4Nect</AssemblyName>
-    <AssemblyTitle>4Nect</AssemblyTitle>
+    <AssemblyTitle>4NECT</AssemblyTitle>
     <Product>4NECT</Product>
-    <Company>4NECT</Company>
-    <Description>4NECT — управление сетью BLE RGB/RGBIC лент, светомузыка и Ambilight</Description>
+    <Description>Native Windows desktop app to control Bluetooth (BLE) RGB and RGBIC LED strips</Description>
+    <Authors>Laprince47</Authors>
+    <Company>Laprince47</Company>
+    <Copyright>Copyright © 2026 Laprince47</Copyright>
+    <RepositoryUrl>https://github.com/Laprince47/4nect</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Laprince47/4nect</PackageProjectUrl>
     <Version>0.3.0</Version>
     <AssemblyVersion>0.3.0.0</AssemblyVersion>
     <FileVersion>0.3.0.0</FileVersion>

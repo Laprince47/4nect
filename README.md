@@ -30,6 +30,7 @@
     <img src="https://img.shields.io/badge/Тесты-137%20%2F%20137%20xUnit-16A34A?style=flat-square" alt="137 tests passing" />
     <img src="https://img.shields.io/badge/Языки-RU%20%2F%20EN-0EA5E9?style=flat-square" alt="Russian and English UI" />
     <img src="https://img.shields.io/badge/Дизайн-Material%20Design%203-A855F7?style=flat-square" alt="Material Design 3" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square" alt="MIT License" /></a>
   </p>
 </div>
 
@@ -103,10 +104,13 @@
 
 ## 🚀 Быстрый старт (Установка не требуется)
 
-1. Скачайте единый файл **[`4Nect.exe`](https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe)** из раздела [Releases](https://github.com/Laprince47/4nect/releases/latest).
-2. Убедитесь, что на ПК установлен [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) и есть Bluetooth 4.0+ адаптер.
+1. Откройте раздел **[Releases](https://github.com/Laprince47/4nect/releases/latest)** и скачайте нужную сборку для Windows 10/11 (x64):
+   - **`4NECT-vX.Y.Z-win-x64-standalone.exe`** *(рекомендуется)* — полностью автономная версия «всё включено», запускается сразу без установки .NET 8.
+   - **`4NECT-vX.Y.Z-win-x64-lite.exe`** — компактная версия для ПК, где уже установлен [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0).
+   - Проверить целостность файлов можно по файлу `SHA256SUMS.txt` из релиза.
+2. **Если Windows SmartScreen покажет предупреждение:** проект открытый и собирается автоматически на серверах GitHub Actions напрямую из этого репозитория, но пока распространяется без платного EV-сертификата подписи. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
 3. **Выключите Bluetooth на телефоне** (если лента раньше управлялась со смартфона — пока телефон держит соединение, ПК её не увидит).
-4. Запустите `4Nect.exe`, нажмите **«Найти ленты»** и подключите найденные контроллеры.
+4. Запустите скачанный `.exe`, нажмите **«Найти ленты»** и подключите найденные контроллеры.
 5. Если ленты видны, но Bluetooth-адаптер Windows завис и не подключается — нажмите кнопку **`↻ Сброс BT`** прямо рядом с «Найти ленты».
 
 ---
@@ -143,4 +147,10 @@ dotnet publish src\4NECT\4NECT.csproj -c Release -r win-x64 --self-contained fal
 
 - **Supported BLE controllers:** `ELK-BLEDOM` / `ELK-BLEDDM` / `ELK-BLEDOB`, `MELK-OA10` / `MELK-OF21` (234 Symphony IC effects + Scene DIY multi-color road flow), `Govee RGBIC` (15 live segments), `BanlanX` (`SP611E` / `SP617E`), `Triones` / `QHM` / `Dream RGBIC`, `LEDDMX`, `Magic Home BLE`, `SP110E`, `BJ_LED`, `KeepSmile`, plus custom JSON BLE protocols via the built-in **HEX Lab**.
 - **Features:** Multi-strip synchronized network, full **English & Russian UI** (auto-detects OS language + live switcher in Settings), per-app WASAPI **Music Sync** (Spotify, browser, games, AGC + beat/bass detection), **Ambilight** screen sync + Zonal RGBIC + hybrid Screen+Music mode, **OpenRGB / SignalRGB UDP DDP receiver** (`:4048`), per-strip EMA smoothing & Gamma 2.2 LUT, Windows system theme & accent color, global hotkeys, Windows autostart (`--minimized` to tray), local HTTP API, and 1-click **Bluetooth HCI Reset**.
-- **Download:** [Latest `4Nect.exe` Release](https://github.com/Laprince47/4nect/releases/latest) · [Project Website](https://laprince47.github.io/4nect/)
+- **Download:** [Latest Release (`standalone` & `lite`)](https://github.com/Laprince47/4nect/releases/latest) · [Project Website](https://laprince47.github.io/4nect/)
+
+---
+
+## 📄 Лицензия
+
+Проект распространяется под открытой лицензией **[MIT License](LICENSE)** (Copyright © 2026 Laprince47).

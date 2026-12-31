@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v (e.g. 0.3.0)'
+        required: true
+        default: '0.3.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve release version
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $raw = "${{ inputs.version }}".Trim()
+          } else {
+            $raw = "${{ github.ref_name }}".Trim()
+          }
+          $ver = $raw -replace '^[vV]', ''
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            throw "Could not determine release version from '$raw'."
+          }
+          $tag = "v$ver"
+          $numeric = ($ver -split '-')[0]
+          $parts = $numeric.Split('.')
+          while ($parts.Length -lt 3) { $parts += '0' }
+          $asmVer = "$($parts[0]).$($parts[1]).$($parts[2]).0"
+
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "asm_version=$asmVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved release: Tag=$tag Version=$ver AssemblyVersion=$asmVer"
+
+      - name: Run unit tests (Release)
+        run: dotnet test tests/4NECT.Tests/4NECT.Tests.csproj -c Release --verbosity minimal
+
+      - name: Publish standalone win-x64 build
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $asmVer = "${{ steps.meta.outputs.asm_version }}"
+
+          dotnet publish src/4NECT/4NECT.csproj -c Release -r win-x64 --self-contained true `
+            -p:Version=$ver -p:AssemblyVersion=$asmVer -p:FileVersion=$asmVer `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/standalone
+
+          New-Item -ItemType Directory -Force -Path publish/release | Out-Null
+          $exe = Get-ChildItem publish/standalone -Filter '*.exe' | Select-Object -First 1
+          if (-not $exe) { throw "Standalone .exe not found in publish/standalone" }
+          Copy-Item $exe.FullName "publish/release/4NECT-v$ver-win-x64-standalone.exe" -Force
+
+      - name: Publish lite win-x64 build
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $asmVer = "${{ steps.meta.outputs.asm_version }}"
+
+          dotnet publish src/4NECT/4NECT.csproj -c Release -r win-x64 --self-contained false `
+            -p:Version=$ver -p:AssemblyVersion=$asmVer -p:FileVersion=$asmVer `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/lite
+
+          New-Item -ItemType Directory -Force -Path publish/release | Out-Null
+          $exe = Get-ChildItem publish/lite -Filter '*.exe' | Select-Object -First 1
+          if (-not $exe) { throw "Lite .exe not found in publish/lite" }
+          Copy-Item $exe.FullName "publish/release/4NECT-v$ver-win-x64-lite.exe" -Force
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $files = @(
+            "publish/release/4NECT-v$ver-win-x64-standalone.exe",
+            "publish/release/4NECT-v$ver-win-x64-lite.exe"
+          )
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
+            $name = Split-Path -Leaf $f
+            "$hash  $name"
+          }
+          $outPath = Join-Path (Get-Location) 'publish/release/SHA256SUMS.txt'
+          [System.IO.File]::WriteAllText($outPath, ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+          Get-Content $outPath
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: 4NECT ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            publish/release/4NECT-v${{ steps.meta.outputs.version }}-win-x64-standalone.exe
+            publish/release/4NECT-v${{ steps.meta.outputs.version }}-win-x64-lite.exe
+            publish/release/SHA256SUMS.txt
+          body: |
+            ### Какую версию скачать
+            - **`4NECT-v${{ steps.meta.outputs.version }}-win-x64-standalone.exe`** *(рекомендуется)* — полностью автономная версия «всё включено». Запускается сразу на любой Windows 10/11 (x64) без установки .NET 8.
+            - **`4NECT-v${{ steps.meta.outputs.version }}-win-x64-lite.exe`** — компактный файл для ПК, на которых уже установлен [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0).
+            - **`SHA256SUMS.txt`** — контрольные суммы SHA-256 для проверки подлинности скачанных файлов.
+
+            ### Предупреждение Windows SmartScreen
+            4NECT — полностью открытый проект, а готовые `.exe` собираются автоматически серверами GitHub Actions напрямую из исходного кода этого репозитория. Поскольку приложение пока не подписано платным EV-сертификатом, при первом запуске Windows SmartScreen может показать предупреждение — нажмите **«Подробнее» → «Выполнить в любом случае»** (*More info → Run anyway*).
+
+            ### Обновления и поддержка
+            - Telegram-канал с анонсами и обратной связью: https://t.me/fournect
