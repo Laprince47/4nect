@@ -33,7 +33,8 @@
     "operatingSystem": "Windows 10, Windows 11",
     "softwareVersion": "0.3.0",
     "url": "https://laprince47.github.io/4nect/",
-    "downloadUrl": "https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe",
+    "downloadUrl": "https://github.com/Laprince47/4nect/releases/latest",
+    "license": "https://github.com/Laprince47/4nect/blob/main/LICENSE",
     "image": "https://laprince47.github.io/4nect/logo.png",
     "description": "Нативное приложение для Windows, объединяющее Bluetooth LE RGB и RGBIC ленты (ELK-BLEDOM, MELK-OA10, Triones, HappyLighting, Lotus Lantern, Govee, BanlanX) в общую сеть с цветомузыкой, Ambilight и OpenRGB DDP.",
     "offers": {
@@ -251,8 +252,8 @@
           <strong>Lotus Lamp X</strong> и <strong>HappyLighting</strong> на компьютере. Объединяет несколько лент в одну синхронную сеть с цветомузыкой от Spotify и игр, Ambilight и поддержкой OpenRGB.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">
-            ⬇ Скачать 4Nect.exe (v0.3.0)
+          <a class="btn btn-primary" href="https://github.com/Laprince47/4nect/releases/latest">
+            ⬇ Скачать 4NECT (v0.3.0)
           </a>
           <a class="btn btn-secondary" href="https://github.com/Laprince47/4nect" target="_blank" rel="noopener">
             Исходный код на GitHub
@@ -261,7 +262,7 @@
             Telegram-канал
           </a>
         </div>
-        <p class="meta-note">Windows 10 / 11 (x64) • Без установки и прав администратора • Требуется .NET 8 Desktop Runtime и Bluetooth 4.0+ (BLE)</p>
+        <p class="meta-note">Windows 10 / 11 (x64) • Автономный standalone .exe (без установки .NET 8) и lite-версия • MIT License • Bluetooth 4.0+ (BLE)</p>
         <div class="led-strip-bar" aria-hidden="true"></div>
       </div>
     </section>
@@ -387,7 +388,11 @@
         <h2>Частые вопросы</h2>
         <div class="faq-item">
           <h3>Как подключить китайскую RGB-ленту к компьютеру по Bluetooth?</h3>
-          <p>Сначала полностью выключите Bluetooth на смартфоне (иначе телефон удерживает контроллер), не спаривайте ленту в стандартных настройках Windows, запустите <code>4Nect.exe</code> и нажмите «Найти ленты».</p>
+          <p>Сначала полностью выключите Bluetooth на смартфоне (иначе телефон удерживает контроллер), не спаривайте ленту в стандартных настройках Windows, запустите скачанный файл <code>4NECT</code> (рекомендуется автономная сборка <code>standalone</code> — работает без установки .NET 8) и нажмите «Найти ленты».</p>
+        </div>
+        <div class="faq-item">
+          <h3>Почему Windows SmartScreen показывает предупреждение при первом запуске?</h3>
+          <p>4NECT — полностью открытый проект (MIT), а готовые <code>.exe</code> собираются автоматически серверами GitHub Actions из исходного кода репозитория (с контрольными суммами <code>SHA256SUMS.txt</code>). Поскольку сборка пока не подписана платным EV-сертификатом, при первом запуске нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>.</p>
         </div>
         <div class="faq-item">
           <h3>Ленты видны в списке, но не подключаются — что делать?</h3>
@@ -403,9 +408,10 @@
 
   <div class="container">
     <footer>
-      <span><strong>4NECT</strong> v0.3.0 — Открытое приложение для Windows (.NET 8 WPF)</span>
+      <span><strong>4NECT</strong> v0.3.0 — Открытое приложение для Windows (MIT License)</span>
       <span>
         <a href="https://github.com/Laprince47/4nect/releases/latest">Скачать релиз</a> ·
+        <a href="https://github.com/Laprince47/4nect/blob/main/LICENSE">MIT License</a> ·
         <a href="https://github.com/Laprince47/4nect">GitHub</a> ·
         <a href="https://t.me/fournect">Telegram @fournect</a>
       </span>

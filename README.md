@@ -13,8 +13,8 @@
     <a href="https://github.com/Laprince47/4nect/releases/latest">
       <img src="https://img.shields.io/badge/Релиз-v0.3.0-7C3AED?style=for-the-badge" alt="Version v0.3.0" />
     </a>
-    <a href="https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe">
-      <img src="https://img.shields.io/badge/Скачать-4Nect.exe-22C55E?style=for-the-badge&logo=windows&logoColor=white" alt="Download 4Nect.exe" />
+    <a href="https://github.com/Laprince47/4nect/releases/latest">
+      <img src="https://img.shields.io/badge/Скачать-Windows%20.exe-22C55E?style=for-the-badge&logo=windows&logoColor=white" alt="Download 4NECT" />
     </a>
     <a href="https://laprince47.github.io/4nect/">
       <img src="https://img.shields.io/badge/Сайт-GitHub%20Pages-0EA5E9?style=for-the-badge" alt="Website" />
@@ -47,7 +47,7 @@
 - **Ambilight (синхронизация с экраном)** и гибридный режим **«Экран + Звук»**.
 - **Стробоскоп** (обычный и музыкальный), **OpenRGB / SignalRGB (UDP DDP)**, глобальные хоткеи, автозапуск в трей и вспышки на уведомления Windows.
 
-> 👉 **[Скачать готовый `4Nect.exe` (v0.3.0)](https://github.com/Laprince47/4nect/releases/latest/download/4Nect.exe)** · **[Открыть страницу проекта](https://laprince47.github.io/4nect/)** · **[Новости в Telegram](https://t.me/fournect)**
+> 👉 **[Скачать 4NECT v0.3.0 (`standalone` и `lite`)](https://github.com/Laprince47/4nect/releases/latest)** · **[Открыть страницу проекта](https://laprince47.github.io/4nect/)** · **[Новости в Telegram](https://t.me/fournect)**
 
 ---
 
@@ -118,7 +118,7 @@
 ## ❓ Частые вопросы (FAQ)
 
 - **Как подключить ленту Lotus Lantern / ELK-BLEDOM / MELK-OA10 к ПК без телефона?**
-  Отключите Bluetooth на смартфоне, удалите ленту из системного списка `Параметры Windows → Bluetooth` (если добавляли вручную — 4NECT подключается напрямую через GATT), откройте `4Nect.exe` и нажмите «Найти ленты».
+  Отключите Bluetooth на смартфоне, удалите ленту из системного списка `Параметры Windows → Bluetooth` (если добавляли вручную — 4NECT подключается напрямую через GATT), запустите скачанный файл `4NECT` и нажмите «Найти ленты».
 - **Перепутаны цвета (включаю красный — горит зелёный)?**
   Нажмите на иконку настроек (ползунки) у карточки ленты и выберите порядок каналов `GRB` или `BRG` (часто встречается на лентах 3535 / WS2812).
 - **Работает ли 4NECT с OpenRGB и SignalRGB?**
@@ -135,7 +135,10 @@ dotnet test tests\4NECT.Tests\4NECT.Tests.csproj -c Release -v minimal
 # Сборка Release
 dotnet build src\4NECT\4NECT.csproj -c Release -v minimal
 
-# Публикация единого файла 4Nect.exe
+# Публикация автономного файла (standalone, без установки .NET 8)
+dotnet publish src\4NECT\4NECT.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false
+
+# Публикация компактного файла (lite, требует .NET 8 Desktop Runtime)
 dotnet publish src\4NECT\4NECT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false
 ```
 
